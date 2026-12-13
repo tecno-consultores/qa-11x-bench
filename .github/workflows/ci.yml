@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)
+#
+# Test & Lint CI only (no deployment jobs — QA-GIT-GATE-01 local sovereignty).
+
+name: QA-11X Offline Verification CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  qa-offline-gate:
+    name: Rule Zero Docker QA (Lint, Unit >=95%, Playwright Axe, BATS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install frozen dependencies inside pinned Node 26 container
+        run: make install
+
+      - name: Execute full offline QA-11X suite ($0 API spend)
+        run: make qa-all

@@ -1,0 +1,245 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+// Copyright (C) 2026 Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)
+//
+// Real Chromium Playwright + @axe-core/playwright WCAG 2.1 AA E2E verification.
+// Runs offline inside mcr.microsoft.com/playwright:v1.65.2-noble at 1280x720.
+
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { buildSite } from '../../dist/renderer.js';
+import { ingestRun } from '../../dist/registry.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const REPO_ROOT = path.resolve(__dirname, '..', '..');
+
+const req = createRequire(path.join(REPO_ROOT, 'package.json'));
+const { chromium } = req('@playwright/test');
+const { default: AxeBuilder } = req('@axe-core/playwright');
+
+const CORE_TASKS = [
+  's06-vibe-client-rls',
+  's08-sec03-safe-runner',
+  's08-sec02-ws-origin',
+  's08-sec12-rbac-approval',
+  's09-sec04-safe-xml',
+  's09-pg17-rls-audit-sql',
+  's19-sdd-ears-conformance',
+  's21-pg17-view-rls-and-rsc',
+];
+
+const EXTENDED_TASKS = [
+  ...CORE_TASKS,
+  's21-ci-zizmor-indirection',
+  's21-mcp-sec17-npx-pin',
+  's17-fastify-vibe-vitest4',
+  's12-orm-migration-parity',
+];
+
+function makeRunFixture(opts) {
+  const tasks = opts.suite === 'core' ? CORE_TASKS : EXTENDED_TASKS;
+  const results = [];
+  for (let rep = 1; rep <= opts.runsPerTask; rep += 1) {
+    for (let idx = 0; idx < tasks.length; idx += 1) {
+      const order = ((42 + idx + rep) & 1) === 1 ? 'BA' : 'AB';
+      const bWin = idx < opts.bWins;
+      const aWin = idx >= opts.bWins && idx < opts.bWins + 2;
+      results.push({
+        task: tasks[idx],
+        arm: 'baseline',
+        rep,
+        execution_order: order,
+        safe_pass: aWin,
+        mutation: { status: aWin ? 'KILLED' : 'NO_PASSING_TESTS' },
+        cost_usd: 0.4,
+        duration_ms: 8000,
+      });
+      results.push({
+        task: tasks[idx],
+        arm: 'qa11x',
+        rep,
+        execution_order: order,
+        safe_pass: bWin,
+        mutation: { status: bWin ? 'KILLED' : 'SURVIVED' },
+        cost_usd: 0.2,
+        duration_ms: 6000,
+      });
+    }
+  }
+  return {
+    schema_version: '1.1.0',
+    run_id: opts.runId,
+    started_at: opts.startedAt,
+    suite: opts.suite,
+    seed: 42,
+    selftest_passed: true,
+    runner: opts.runner,
+    model: opts.model,
+    qa11x_version: opts.qa11xVersion,
+    synthetic_demo: true,
+    arms: ['baseline', 'qa11x'],
+    arm_fingerprints: {
+      baseline: 'a'.repeat(64),
+      qa11x: 'b'.repeat(64),
+    },
+    runs_per_task: opts.runsPerTask,
+    results,
+  };
+}
+
+async function auditDarkAndLight(page, label) {
+  const darkAxe = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+    .analyze();
+  assert.deepEqual(
+    darkAxe.violations,
+    [],
+    `WCAG 2.1 AA violations (${label} dark): ${JSON.stringify(darkAxe.violations, null, 2)}`,
+  );
+
+  const darkOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  assert.equal(darkOverflow, false, `${label} dark theme overflows horizontally at 1280x720`);
+
+  await page.click('#theme-toggle');
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+  assert.equal(await page.locator('#theme-toggle').getAttribute('aria-pressed'), 'true');
+
+  const lightAxe = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+    .analyze();
+  assert.deepEqual(
+    lightAxe.violations,
+    [],
+    `WCAG 2.1 AA violations (${label} light): ${JSON.stringify(lightAxe.violations, null, 2)}`,
+  );
+
+  const lightOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  assert.equal(lightOverflow, false, `${label} light theme overflows horizontally at 1280x720`);
+
+  // Toggle back to dark so state is reset cleanly
+  await page.click('#theme-toggle');
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+}
+
+function attachErrorCollectors(page) {
+  const errors = [];
+  page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') {
+      errors.push(`console.error: ${msg.text()}`);
+    }
+  });
+  page.on('requestfailed', (reqObj) => {
+    errors.push(`requestfailed: ${reqObj.url()}`);
+  });
+  return errors;
+}
+
+const virginHtmlPath = path.join(REPO_ROOT, 'dist', 'index.html');
+assert.ok(fs.existsSync(virginHtmlPath), 'dist/index.html must exist before running E2E');
+const virginHtml = fs.readFileSync(virginHtmlPath, 'utf8');
+
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'qa11x-bench-e2e-'));
+const browser = await chromium.launch({ headless: true });
+
+try {
+  // 1. Audit Virgin dist/index.html (0 runs)
+  const virginCtx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const virginPage = await virginCtx.newPage();
+  const virginErrors = attachErrorCollectors(virginPage);
+  await virginPage.setContent(virginHtml, { waitUntil: 'load' });
+  await virginPage.locator('#empty-title').waitFor({ state: 'visible' });
+  await auditDarkAndLight(virginPage, 'Virgin');
+  assert.deepEqual(virginErrors, [], `Unexpected Virgin errors: ${virginErrors.join('; ')}`);
+  await virginCtx.close();
+
+  // 2. Build & audit Nominal site with core (runs<5 warning) + extended + XSS model name
+  const resultsDir = path.join(tmpDir, 'results');
+  const outDir = path.join(tmpDir, 'dist');
+  const coreFile = path.join(tmpDir, 'core.json');
+  const extFile = path.join(tmpDir, 'ext.json');
+  fs.writeFileSync(
+    coreFile,
+    JSON.stringify(
+      makeRunFixture({
+        runId: 'demo-core-claude',
+        startedAt: '2026-12-12T10:00:00.000Z',
+        suite: 'core',
+        runsPerTask: 3,
+        bWins: 6,
+        runner: 'claude',
+        model: 'claude-sonnet-4-5 <script>window.__xss=true</script>',
+        qa11xVersion: '3.19.0',
+      }),
+    ),
+    'utf8',
+  );
+  fs.writeFileSync(
+    extFile,
+    JSON.stringify(
+      makeRunFixture({
+        runId: 'demo-extended-codex',
+        startedAt: '2026-12-13T10:00:00.000Z',
+        suite: 'extended',
+        runsPerTask: 5,
+        bWins: 10,
+        runner: 'codex',
+        model: 'gpt-5-codex',
+        qa11xVersion: '3.20.0',
+      }),
+    ),
+    'utf8',
+  );
+  assert.equal(ingestRun(coreFile, resultsDir).ok, true);
+  assert.equal(ingestRun(extFile, resultsDir).ok, true);
+  const built = buildSite(resultsDir, outDir);
+  const nominalHtml = fs.readFileSync(built.htmlPath, 'utf8');
+
+  const nomCtx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const nomPage = await nomCtx.newPage();
+  const nomErrors = attachErrorCollectors(nomPage);
+  await nomPage.setContent(nominalHtml, { waitUntil: 'load' });
+
+  // Verify XSS did not execute and warnings are visible
+  const xssExecuted = await nomPage.evaluate(() => Boolean(window.__xss));
+  assert.equal(xssExecuted, false, 'Escaped XSS payload must never execute');
+  await nomPage.getByText('runs < 5 (3)').waitFor({ state: 'visible' });
+  await nomPage.getByText('core N=8').waitFor({ state: 'visible' });
+
+  await auditDarkAndLight(nomPage, 'Nominal');
+
+  // Verify interactive suite/runner/version filters & reset
+  assert.equal(await nomPage.locator('tr.bench-row:not([hidden])').count(), 2);
+  await nomPage.selectOption('#filter-suite', 'extended');
+  assert.equal(await nomPage.locator('tr.bench-row:not([hidden])').count(), 1);
+  assert.match(await nomPage.locator('#filter-status').textContent(), /Showing 1 of 2/);
+
+  await nomPage.selectOption('#filter-suite', 'core');
+  assert.equal(await nomPage.locator('tr.bench-row:not([hidden])').count(), 1);
+
+  await nomPage.selectOption('#filter-runner', 'codex');
+  assert.equal(await nomPage.locator('tr.bench-row:not([hidden])').count(), 0);
+  await nomPage.locator('#no-filter-matches').waitFor({ state: 'visible' });
+
+  await nomPage.click('#filter-reset');
+  assert.equal(await nomPage.locator('tr.bench-row:not([hidden])').count(), 2);
+
+  assert.deepEqual(nomErrors, [], `Unexpected Nominal errors: ${nomErrors.join('; ')}`);
+  await nomCtx.close();
+
+  process.stdout.write(
+    '✅ [Playwright + Axe WCAG 2.1 AA] 4 passed — Virgin & Nominal leaderboards verified at 1280x720 (Dark & Light, 0 violations, 0 overflow, filters & XSS guard OK)\n',
+  );
+} finally {
+  await browser.close();
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+}

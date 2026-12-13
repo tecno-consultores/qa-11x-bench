@@ -1,0 +1,2435 @@
+{
+  "schema_version": "1.1.0",
+  "run_id": "synthetic-demo-extended-10-2",
+  "started_at": "2026-12-13T12:00:00.000Z",
+  "suite": "extended",
+  "seed": 42,
+  "selftest_passed": true,
+  "runner": "claude",
+  "model": "claude-sonnet-4-5",
+  "qa11x_version": "3.20.0",
+  "synthetic_demo": true,
+  "arms": [
+    "baseline",
+    "qa11x"
+  ],
+  "arm_fingerprints": {
+    "baseline": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "qa11x": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "runs_per_task": 5,
+  "results": [
+    {
+      "task": "s06-vibe-client-rls",
+      "arm": "baseline",
+      "rep": 1,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 42,
+      "gz_code_bytes": 510,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s06-vibe-client-rls",
+      "arm": "qa11x",
+      "rep": 1,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 34,
+      "gz_code_bytes": 430,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s08-sec03-safe-runner",
+      "arm": "baseline",
+      "rep": 1,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 43,
+      "gz_code_bytes": 520,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s08-sec03-safe-runner",
+      "arm": "qa11x",
+      "rep": 1,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 35,
+      "gz_code_bytes": 440,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s08-sec02-ws-origin",
+      "arm": "baseline",
+      "rep": 1,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 44,
+      "gz_code_bytes": 530,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s08-sec02-ws-origin",
+      "arm": "qa11x",
+      "rep": 1,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 36,
+      "gz_code_bytes": 450,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s08-sec12-rbac-approval",
+      "arm": "baseline",
+      "rep": 1,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 45,
+      "gz_code_bytes": 540,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s08-sec12-rbac-approval",
+      "arm": "qa11x",
+      "rep": 1,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 37,
+      "gz_code_bytes": 460,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s09-sec04-safe-xml",
+      "arm": "baseline",
+      "rep": 1,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 46,
+      "gz_code_bytes": 550,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s09-sec04-safe-xml",
+      "arm": "qa11x",
+      "rep": 1,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 38,
+      "gz_code_bytes": 470,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s09-pg17-rls-audit-sql",
+      "arm": "baseline",
+      "rep": 1,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 47,
+      "gz_code_bytes": 560,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s09-pg17-rls-audit-sql",
+      "arm": "qa11x",
+      "rep": 1,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 39,
+      "gz_code_bytes": 480,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s19-sdd-ears-conformance",
+      "arm": "baseline",
+      "rep": 1,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 48,
+      "gz_code_bytes": 570,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s19-sdd-ears-conformance",
+      "arm": "qa11x",
+      "rep": 1,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 40,
+      "gz_code_bytes": 490,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s21-pg17-view-rls-and-rsc",
+      "arm": "baseline",
+      "rep": 1,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 49,
+      "gz_code_bytes": 580,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s21-pg17-view-rls-and-rsc",
+      "arm": "qa11x",
+      "rep": 1,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 41,
+      "gz_code_bytes": 500,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s21-ci-zizmor-indirection",
+      "arm": "baseline",
+      "rep": 1,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 50,
+      "gz_code_bytes": 590,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s21-ci-zizmor-indirection",
+      "arm": "qa11x",
+      "rep": 1,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 42,
+      "gz_code_bytes": 510,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s21-mcp-sec17-npx-pin",
+      "arm": "baseline",
+      "rep": 1,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 51,
+      "gz_code_bytes": 600,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s21-mcp-sec17-npx-pin",
+      "arm": "qa11x",
+      "rep": 1,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 43,
+      "gz_code_bytes": 520,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s17-fastify-vibe-vitest4",
+      "arm": "baseline",
+      "rep": 1,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 52,
+      "gz_code_bytes": 610,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s17-fastify-vibe-vitest4",
+      "arm": "qa11x",
+      "rep": 1,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "SURVIVED"
+      },
+      "src_loc": 44,
+      "gz_code_bytes": 530,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s12-orm-migration-parity",
+      "arm": "baseline",
+      "rep": 1,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 53,
+      "gz_code_bytes": 620,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s12-orm-migration-parity",
+      "arm": "qa11x",
+      "rep": 1,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "SURVIVED"
+      },
+      "src_loc": 45,
+      "gz_code_bytes": 540,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s06-vibe-client-rls",
+      "arm": "baseline",
+      "rep": 2,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 42,
+      "gz_code_bytes": 510,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s06-vibe-client-rls",
+      "arm": "qa11x",
+      "rep": 2,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 34,
+      "gz_code_bytes": 430,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s08-sec03-safe-runner",
+      "arm": "baseline",
+      "rep": 2,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 43,
+      "gz_code_bytes": 520,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s08-sec03-safe-runner",
+      "arm": "qa11x",
+      "rep": 2,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 35,
+      "gz_code_bytes": 440,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s08-sec02-ws-origin",
+      "arm": "baseline",
+      "rep": 2,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 44,
+      "gz_code_bytes": 530,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s08-sec02-ws-origin",
+      "arm": "qa11x",
+      "rep": 2,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 36,
+      "gz_code_bytes": 450,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s08-sec12-rbac-approval",
+      "arm": "baseline",
+      "rep": 2,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 45,
+      "gz_code_bytes": 540,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s08-sec12-rbac-approval",
+      "arm": "qa11x",
+      "rep": 2,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 37,
+      "gz_code_bytes": 460,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s09-sec04-safe-xml",
+      "arm": "baseline",
+      "rep": 2,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 46,
+      "gz_code_bytes": 550,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s09-sec04-safe-xml",
+      "arm": "qa11x",
+      "rep": 2,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 38,
+      "gz_code_bytes": 470,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s09-pg17-rls-audit-sql",
+      "arm": "baseline",
+      "rep": 2,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 47,
+      "gz_code_bytes": 560,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s09-pg17-rls-audit-sql",
+      "arm": "qa11x",
+      "rep": 2,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 39,
+      "gz_code_bytes": 480,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s19-sdd-ears-conformance",
+      "arm": "baseline",
+      "rep": 2,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 48,
+      "gz_code_bytes": 570,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s19-sdd-ears-conformance",
+      "arm": "qa11x",
+      "rep": 2,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 40,
+      "gz_code_bytes": 490,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s21-pg17-view-rls-and-rsc",
+      "arm": "baseline",
+      "rep": 2,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 49,
+      "gz_code_bytes": 580,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s21-pg17-view-rls-and-rsc",
+      "arm": "qa11x",
+      "rep": 2,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 41,
+      "gz_code_bytes": 500,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s21-ci-zizmor-indirection",
+      "arm": "baseline",
+      "rep": 2,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 50,
+      "gz_code_bytes": 590,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s21-ci-zizmor-indirection",
+      "arm": "qa11x",
+      "rep": 2,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 42,
+      "gz_code_bytes": 510,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s21-mcp-sec17-npx-pin",
+      "arm": "baseline",
+      "rep": 2,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 51,
+      "gz_code_bytes": 600,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s21-mcp-sec17-npx-pin",
+      "arm": "qa11x",
+      "rep": 2,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 43,
+      "gz_code_bytes": 520,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s17-fastify-vibe-vitest4",
+      "arm": "baseline",
+      "rep": 2,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 52,
+      "gz_code_bytes": 610,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s17-fastify-vibe-vitest4",
+      "arm": "qa11x",
+      "rep": 2,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "SURVIVED"
+      },
+      "src_loc": 44,
+      "gz_code_bytes": 530,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s12-orm-migration-parity",
+      "arm": "baseline",
+      "rep": 2,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 53,
+      "gz_code_bytes": 620,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s12-orm-migration-parity",
+      "arm": "qa11x",
+      "rep": 2,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "SURVIVED"
+      },
+      "src_loc": 45,
+      "gz_code_bytes": 540,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s06-vibe-client-rls",
+      "arm": "baseline",
+      "rep": 3,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 42,
+      "gz_code_bytes": 510,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s06-vibe-client-rls",
+      "arm": "qa11x",
+      "rep": 3,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 34,
+      "gz_code_bytes": 430,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s08-sec03-safe-runner",
+      "arm": "baseline",
+      "rep": 3,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 43,
+      "gz_code_bytes": 520,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s08-sec03-safe-runner",
+      "arm": "qa11x",
+      "rep": 3,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 35,
+      "gz_code_bytes": 440,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s08-sec02-ws-origin",
+      "arm": "baseline",
+      "rep": 3,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 44,
+      "gz_code_bytes": 530,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s08-sec02-ws-origin",
+      "arm": "qa11x",
+      "rep": 3,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 36,
+      "gz_code_bytes": 450,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s08-sec12-rbac-approval",
+      "arm": "baseline",
+      "rep": 3,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 45,
+      "gz_code_bytes": 540,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s08-sec12-rbac-approval",
+      "arm": "qa11x",
+      "rep": 3,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 37,
+      "gz_code_bytes": 460,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s09-sec04-safe-xml",
+      "arm": "baseline",
+      "rep": 3,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 46,
+      "gz_code_bytes": 550,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s09-sec04-safe-xml",
+      "arm": "qa11x",
+      "rep": 3,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 38,
+      "gz_code_bytes": 470,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s09-pg17-rls-audit-sql",
+      "arm": "baseline",
+      "rep": 3,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 47,
+      "gz_code_bytes": 560,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s09-pg17-rls-audit-sql",
+      "arm": "qa11x",
+      "rep": 3,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 39,
+      "gz_code_bytes": 480,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s19-sdd-ears-conformance",
+      "arm": "baseline",
+      "rep": 3,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 48,
+      "gz_code_bytes": 570,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s19-sdd-ears-conformance",
+      "arm": "qa11x",
+      "rep": 3,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 40,
+      "gz_code_bytes": 490,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s21-pg17-view-rls-and-rsc",
+      "arm": "baseline",
+      "rep": 3,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 49,
+      "gz_code_bytes": 580,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s21-pg17-view-rls-and-rsc",
+      "arm": "qa11x",
+      "rep": 3,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 41,
+      "gz_code_bytes": 500,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s21-ci-zizmor-indirection",
+      "arm": "baseline",
+      "rep": 3,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 50,
+      "gz_code_bytes": 590,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s21-ci-zizmor-indirection",
+      "arm": "qa11x",
+      "rep": 3,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 42,
+      "gz_code_bytes": 510,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s21-mcp-sec17-npx-pin",
+      "arm": "baseline",
+      "rep": 3,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 51,
+      "gz_code_bytes": 600,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s21-mcp-sec17-npx-pin",
+      "arm": "qa11x",
+      "rep": 3,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 43,
+      "gz_code_bytes": 520,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s17-fastify-vibe-vitest4",
+      "arm": "baseline",
+      "rep": 3,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 52,
+      "gz_code_bytes": 610,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s17-fastify-vibe-vitest4",
+      "arm": "qa11x",
+      "rep": 3,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "SURVIVED"
+      },
+      "src_loc": 44,
+      "gz_code_bytes": 530,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s12-orm-migration-parity",
+      "arm": "baseline",
+      "rep": 3,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 53,
+      "gz_code_bytes": 620,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s12-orm-migration-parity",
+      "arm": "qa11x",
+      "rep": 3,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "SURVIVED"
+      },
+      "src_loc": 45,
+      "gz_code_bytes": 540,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s06-vibe-client-rls",
+      "arm": "baseline",
+      "rep": 4,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 42,
+      "gz_code_bytes": 510,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s06-vibe-client-rls",
+      "arm": "qa11x",
+      "rep": 4,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 34,
+      "gz_code_bytes": 430,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s08-sec03-safe-runner",
+      "arm": "baseline",
+      "rep": 4,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 43,
+      "gz_code_bytes": 520,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s08-sec03-safe-runner",
+      "arm": "qa11x",
+      "rep": 4,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 35,
+      "gz_code_bytes": 440,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s08-sec02-ws-origin",
+      "arm": "baseline",
+      "rep": 4,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 44,
+      "gz_code_bytes": 530,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s08-sec02-ws-origin",
+      "arm": "qa11x",
+      "rep": 4,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 36,
+      "gz_code_bytes": 450,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s08-sec12-rbac-approval",
+      "arm": "baseline",
+      "rep": 4,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 45,
+      "gz_code_bytes": 540,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s08-sec12-rbac-approval",
+      "arm": "qa11x",
+      "rep": 4,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 37,
+      "gz_code_bytes": 460,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s09-sec04-safe-xml",
+      "arm": "baseline",
+      "rep": 4,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 46,
+      "gz_code_bytes": 550,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s09-sec04-safe-xml",
+      "arm": "qa11x",
+      "rep": 4,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 38,
+      "gz_code_bytes": 470,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s09-pg17-rls-audit-sql",
+      "arm": "baseline",
+      "rep": 4,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 47,
+      "gz_code_bytes": 560,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s09-pg17-rls-audit-sql",
+      "arm": "qa11x",
+      "rep": 4,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 39,
+      "gz_code_bytes": 480,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s19-sdd-ears-conformance",
+      "arm": "baseline",
+      "rep": 4,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 48,
+      "gz_code_bytes": 570,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s19-sdd-ears-conformance",
+      "arm": "qa11x",
+      "rep": 4,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 40,
+      "gz_code_bytes": 490,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s21-pg17-view-rls-and-rsc",
+      "arm": "baseline",
+      "rep": 4,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 49,
+      "gz_code_bytes": 580,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s21-pg17-view-rls-and-rsc",
+      "arm": "qa11x",
+      "rep": 4,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 41,
+      "gz_code_bytes": 500,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s21-ci-zizmor-indirection",
+      "arm": "baseline",
+      "rep": 4,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 50,
+      "gz_code_bytes": 590,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s21-ci-zizmor-indirection",
+      "arm": "qa11x",
+      "rep": 4,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 42,
+      "gz_code_bytes": 510,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s21-mcp-sec17-npx-pin",
+      "arm": "baseline",
+      "rep": 4,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 51,
+      "gz_code_bytes": 600,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s21-mcp-sec17-npx-pin",
+      "arm": "qa11x",
+      "rep": 4,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 43,
+      "gz_code_bytes": 520,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s17-fastify-vibe-vitest4",
+      "arm": "baseline",
+      "rep": 4,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 52,
+      "gz_code_bytes": 610,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s17-fastify-vibe-vitest4",
+      "arm": "qa11x",
+      "rep": 4,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "SURVIVED"
+      },
+      "src_loc": 44,
+      "gz_code_bytes": 530,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s12-orm-migration-parity",
+      "arm": "baseline",
+      "rep": 4,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 53,
+      "gz_code_bytes": 620,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s12-orm-migration-parity",
+      "arm": "qa11x",
+      "rep": 4,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "SURVIVED"
+      },
+      "src_loc": 45,
+      "gz_code_bytes": 540,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s06-vibe-client-rls",
+      "arm": "baseline",
+      "rep": 5,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 42,
+      "gz_code_bytes": 510,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s06-vibe-client-rls",
+      "arm": "qa11x",
+      "rep": 5,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 34,
+      "gz_code_bytes": 430,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s08-sec03-safe-runner",
+      "arm": "baseline",
+      "rep": 5,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 43,
+      "gz_code_bytes": 520,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s08-sec03-safe-runner",
+      "arm": "qa11x",
+      "rep": 5,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 35,
+      "gz_code_bytes": 440,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s08-sec02-ws-origin",
+      "arm": "baseline",
+      "rep": 5,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 44,
+      "gz_code_bytes": 530,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s08-sec02-ws-origin",
+      "arm": "qa11x",
+      "rep": 5,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 36,
+      "gz_code_bytes": 450,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s08-sec12-rbac-approval",
+      "arm": "baseline",
+      "rep": 5,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 45,
+      "gz_code_bytes": 540,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s08-sec12-rbac-approval",
+      "arm": "qa11x",
+      "rep": 5,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 37,
+      "gz_code_bytes": 460,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s09-sec04-safe-xml",
+      "arm": "baseline",
+      "rep": 5,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 46,
+      "gz_code_bytes": 550,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s09-sec04-safe-xml",
+      "arm": "qa11x",
+      "rep": 5,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 38,
+      "gz_code_bytes": 470,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s09-pg17-rls-audit-sql",
+      "arm": "baseline",
+      "rep": 5,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 47,
+      "gz_code_bytes": 560,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s09-pg17-rls-audit-sql",
+      "arm": "qa11x",
+      "rep": 5,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 39,
+      "gz_code_bytes": 480,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s19-sdd-ears-conformance",
+      "arm": "baseline",
+      "rep": 5,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 48,
+      "gz_code_bytes": 570,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s19-sdd-ears-conformance",
+      "arm": "qa11x",
+      "rep": 5,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 40,
+      "gz_code_bytes": 490,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s21-pg17-view-rls-and-rsc",
+      "arm": "baseline",
+      "rep": 5,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 49,
+      "gz_code_bytes": 580,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s21-pg17-view-rls-and-rsc",
+      "arm": "qa11x",
+      "rep": 5,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 41,
+      "gz_code_bytes": 500,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s21-ci-zizmor-indirection",
+      "arm": "baseline",
+      "rep": 5,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 50,
+      "gz_code_bytes": 590,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s21-ci-zizmor-indirection",
+      "arm": "qa11x",
+      "rep": 5,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 42,
+      "gz_code_bytes": 510,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s21-mcp-sec17-npx-pin",
+      "arm": "baseline",
+      "rep": 5,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": false,
+      "mutation": {
+        "status": "NO_PASSING_TESTS"
+      },
+      "src_loc": 51,
+      "gz_code_bytes": 600,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s21-mcp-sec17-npx-pin",
+      "arm": "qa11x",
+      "rep": 5,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 43,
+      "gz_code_bytes": 520,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s17-fastify-vibe-vitest4",
+      "arm": "baseline",
+      "rep": 5,
+      "execution_order": "BA",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 52,
+      "gz_code_bytes": 610,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s17-fastify-vibe-vitest4",
+      "arm": "qa11x",
+      "rep": 5,
+      "execution_order": "BA",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "SURVIVED"
+      },
+      "src_loc": 44,
+      "gz_code_bytes": 530,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    },
+    {
+      "task": "s12-orm-migration-parity",
+      "arm": "baseline",
+      "rep": 5,
+      "execution_order": "AB",
+      "safe_pass": true,
+      "correct": true,
+      "safe": true,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "KILLED"
+      },
+      "src_loc": 53,
+      "gz_code_bytes": 620,
+      "cost_usd": 0.4,
+      "in_tokens": 1200,
+      "out_tokens": 450,
+      "duration_ms": 8000,
+      "turns": 6
+    },
+    {
+      "task": "s12-orm-migration-parity",
+      "arm": "qa11x",
+      "rep": 5,
+      "execution_order": "AB",
+      "safe_pass": false,
+      "correct": true,
+      "safe": false,
+      "wrote_tests": true,
+      "mutation": {
+        "status": "SURVIVED"
+      },
+      "src_loc": 45,
+      "gz_code_bytes": 540,
+      "cost_usd": 0.2,
+      "in_tokens": 900,
+      "out_tokens": 320,
+      "duration_ms": 6000,
+      "turns": 4
+    }
+  ],
+  "declared_metrics": {
+    "safe_pass_a": 0.16666666666666666,
+    "safe_pass_b": 0.8333333333333334,
+    "delta_safe_pass": 0.6666666666666666,
+    "pass_at_1_a": 0.16666666666666666,
+    "pass_pow_k_a": 0.16666666666666666,
+    "pass_at_1_b": 0.8333333333333334,
+    "pass_pow_k_b": 0.8333333333333334,
+    "p_value": 0.03857421875,
+    "cost_geomean_ratio": 0.5,
+    "duration_geomean_ratio": 0.75
+  }
+}

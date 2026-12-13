@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)
+#
+# Rule Zero ephemeral QA container topology for qa-11x-bench.
+# All services are digest-pinned (@sha256:), non-root, cap_drop: ALL, and 100% offline (network_mode: none).
+
+services:
+  qa-node:
+    image: sinfallas/base-node-ionic:26@sha256:3349056a95914ff0d8ea2373ef21f9519d2350c5fbf14cbc99b5b87b1904ccf9
+    hostname: qa_bench_node
+    pull_policy: if_not_present
+    network_mode: none
+    restart: "no"
+    cpus: "${QA_CPU_LIMIT:-2.0}"
+    mem_limit: 2g
+    pids_limit: 256
+    user: "${QA_UID:-1000}:${QA_GID:-1000}"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: '${TZ:-UTC}'
+      HOME: /tmp
+      NODE_OPTIONS: '--max-old-space-size=2048'
+      PNPM_HOME: /tmp/pnpm
+      pnpm_config_store_dir: /tmp/.pnpm-store
+      pnpm_config_verify_deps_before_run: 'false'
+      pnpm_config_manage_package_manager_versions: 'false'
+      QA_OFFLINE: '1'
+    volumes:
+      - .:/app
+    working_dir: /app
+
+  qa-e2e:
+    image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+    hostname: qa_bench_e2e
+    pull_policy: if_not_present
+    network_mode: none
+    restart: "no"
+    ipc: host
+    cpus: "${QA_CPU_LIMIT:-2.0}"
+    mem_limit: 2g
+    pids_limit: 512
+    user: "${QA_UID:-1000}:${QA_GID:-1000}"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: '${TZ:-UTC}'
+      HOME: /tmp
+      QA_OFFLINE: '1'
+    volumes:
+      - .:/app
+    working_dir: /app
+
+  qa-bash:
+    image: sinfallas/base-bash-qa@sha256:9aa9aff39303b33268917378585f1706cfec079a02aaabc6bf29c8df2cd5059d
+    hostname: qa_bench_bash
+    pull_policy: if_not_present
+    network_mode: none
+    restart: "no"
+    cpus: "${QA_CPU_LIMIT:-2.0}"
+    mem_limit: 1g
+    pids_limit: 256
+    user: "${QA_UID:-1000}:${QA_GID:-1000}"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: '${TZ:-UTC}'
+      HOME: /tmp
+      _USER: qa
+      QA_OFFLINE: '1'
+    volumes:
+      - .:/app
+    working_dir: /app

@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: MIT
+# QA-11X Standard .gitignore for qa-11x-bench
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# Node.js / TypeScript / Build / Coverage
+node_modules/
+.pnpm-store/
+dist/
+coverage/
+.nyc_output/
+.eslintcache
+*.tsbuildinfo
+
+# E2E / Reports / BATS / kcov
+playwright-report/
+test-results/
+reports/
+.bats-battery/
+kcov-merged/
+*.log
+
+# QA-11X Governance & Ephemeral Artifacts
+graphify-out/
+/ACTIVE_TASK.md
+.agents/ACTIVE_TASK.md
+.agents/.qa-evidence.json
+.agents/.qa-11x-version
+.agents/.cache/
+.agents/backups/
+.agents/proposals/
+.agents/artifacts/
+.agents/tmp/
+.agents/mcp_config.json
+.agents/**/*.bak
+*.11x-backup
+*.11x-incoming
+/trivy-results*.json
+/trivy-results*.sarif
+/sbom*.cdx.json
+/sbom*.cdx.json.sha256
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+lefthook-local.yml
