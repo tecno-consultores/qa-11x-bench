@@ -6,6 +6,7 @@
 > 🌐 **Language:** **English (Canonical)** · [🇪🇸 Leer en Español](ROADMAP.es.md)
 
 **Project:** `qa-11x-bench` (`tecno-consultores/qa-11x-bench`)  
+**Ecosystem Control Plane:** [`tecno-consultores/qa-11x-ecosystem`](https://github.com/tecno-consultores/qa-11x-ecosystem)  
 **Architecture:** Reproducible A/B agentic benchmark observatory, cryptographic registry (`results/index.json`), and zero-CDN WCAG 2.1 AA static leaderboard generator (`$0` offline verification by default, `100%` local sovereignty)  
 **Active Tier & Stacks:** `standard` · `node-backend`, `bash-scripts`
 
@@ -34,6 +35,7 @@
 - [ ] Add unbiased combinatorial `pass^k` curve `C(c, k) / C(n, k)` across `k = 1..n` (`pass_pow_curve` in `ArmSummary`, including standardized `k=1`, `k=3`, `k=5`) in `src/stats.ts`, while keeping backward-compatible `pass_pow_k` for cross-run comparability across heterogeneous `runs_per_task`.
 - [ ] Extend deterministic paired 95% bootstrap CIs (`bootstrap_ci`) in `src/stats.ts` to cover `mutation_killed_delta` and `duration_geomean_ratio` alongside `safe_pass_delta` and `cost_geomean_ratio` (preserving deterministic `resamples: 1000` parity in v1.x).
 - [ ] Replace `ipc: host` with `shm_size: "1gb"` in `docker-compose.qa.yml` (`qa-e2e`) to enforce strict Rule Zero container isolation, and expand `SEC-06` secret redaction patterns in `src/registry.ts` (AWS/GCP/SSH/npm/Slack/GitLab tokens).
+- [ ] Author `APPROVED` EARS feature specification (`docs/specs/features/v020-lab-interop-and-enterprise.spec.md`), upgrade `.qa-11x.json` to `tier: "enterprise"` (`"ROADMAP.md": "enabled"`), fix `2` stale `github.com/sinfallas/qa-11x-*` links → `tecno-consultores/*`, and synchronize the unified `10`-repo Ecosystem block in `README.{md,es.md}`.
 - [ ] Implement embedded offline laboratory in `tests/lab/` with `make qa-lab` (`< 60s`, `$0` API spend, `--network none`) and separated `make qa-lab-e2e` (Playwright + `@axe-core/playwright` Dark/Light WCAG 2.1 AA without `ipc: host`).
 
 ### Exit Criteria

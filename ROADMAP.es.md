@@ -6,6 +6,7 @@
 > 🌐 **Idioma:** [🇺🇸 English (Canonical)](ROADMAP.md) · **Español (Espejo 1:1)**
 
 **Proyecto:** `qa-11x-bench` (`tecno-consultores/qa-11x-bench`)  
+**Plano de Control del Ecosistema:** [`tecno-consultores/qa-11x-ecosystem`](https://github.com/tecno-consultores/qa-11x-ecosystem)  
 **Arquitectura:** Observatorio reproducible de benchmarks agénticos A/B, registro criptográfico (`results/index.json`) y generador de leaderboard estático WCAG 2.1 AA sin CDN (verificación offline `$0` por defecto, soberanía `100%` local)  
 **Tier Activo y Stacks:** `standard` · `node-backend`, `bash-scripts`
 
@@ -34,6 +35,7 @@
 - [ ] Añadir la curva combinatoria insesgada `pass^k` `C(c, k) / C(n, k)` para `k = 1..n` (`pass_pow_curve` en `ArmSummary`, incluyendo `k=1`, `k=3`, `k=5` estandarizados) en `src/stats.ts`, conservando `pass_pow_k` retrocompatible para comparar corridas con distintos `runs_per_task`.
 - [ ] Ampliar los intervalos de confianza bootstrap pareados deterministas al 95% (`bootstrap_ci`) en `src/stats.ts` para cubrir `mutation_killed_delta` y `duration_geomean_ratio` junto con `safe_pass_delta` y `cost_geomean_ratio` (preservando paridad determinista `resamples: 1000` en v1.x).
 - [ ] Reemplazar `ipc: host` por `shm_size: "1gb"` en `docker-compose.qa.yml` (`qa-e2e`) para cumplir aislamiento estricto Rule Zero, y ampliar los patrones de redacción de secretos `SEC-06` en `src/registry.ts` (tokens AWS/GCP/SSH/npm/Slack/GitLab).
+- [ ] Redactar especificación EARS `APPROVED` (`docs/specs/features/v020-lab-interop-and-enterprise.spec.md`), subir `.qa-11x.json` a `tier: "enterprise"` (`"ROADMAP.md": "enabled"`), corregir `2` enlaces obsoletos `github.com/sinfallas/qa-11x-*` → `tecno-consultores/*` y sincronizar el bloque unificado de `10` repositorios en `README.{md,es.md}`.
 - [ ] Implementar el laboratorio embebido offline en `tests/lab/` con `make qa-lab` (`< 60s`, gasto API `$0`, `--network none`) y `make qa-lab-e2e` separado (Playwright + `@axe-core/playwright` Dark/Light WCAG 2.1 AA sin `ipc: host`).
 
 ### Criterios de Salida
