@@ -10,6 +10,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-14
+
 ### Added
 - **Approved EARS Specification & Enterprise Architecture (Milestone 1 `v0.2.0` + Milestone 2 `v0.3.0`):** Authored [`docs/specs/features/v020-lab-interop-and-enterprise.spec.md`](docs/specs/features/v020-lab-interop-and-enterprise.spec.md) (`SPEC-BENCH-V020-V030`) and valid FINOS CALM `1.2` architecture model at [`architecture/qa-11x-bench.calm.json`](architecture/qa-11x-bench.calm.json).
 - **Unbiased Combinatorial `pass^k` Curve (`src/stats.ts`):** Added `unbiasedPassPowK` (`C(c, k) / C(n, k)`) and `computePassPowCurve` exposed as `pass_pow_curve` in `ArmSummary` (covering `k = 1..n` plus standardized `k = 1, 3, 5`, returning `null` when `k > n` without extrapolation) while preserving backward-compatible `pass_pow_k` and `pass_at_1`.

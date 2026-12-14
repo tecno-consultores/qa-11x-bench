@@ -10,6 +10,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) y [Ver
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-14
+
 ### Añadido
 - **Especificación EARS Aprobada y Arquitectura Enterprise (Hito 1 `v0.2.0` + Hito 2 `v0.3.0`):** Publicada [`docs/specs/features/v020-lab-interop-and-enterprise.spec.md`](docs/specs/features/v020-lab-interop-and-enterprise.spec.md) (`SPEC-BENCH-V020-V030`) y el modelo formal FINOS CALM `1.2` en [`architecture/qa-11x-bench.calm.json`](architecture/qa-11x-bench.calm.json).
 - **Curva Combinatoria Insesgada `pass^k` (`src/stats.ts`):** Añadidos `unbiasedPassPowK` (`C(c, k) / C(n, k)`) y `computePassPowCurve` expuestos como `pass_pow_curve` en `ArmSummary` (cubriendo `k = 1..n` más `k = 1, 3, 5` estandarizados, devolviendo `null` si `k > n` sin extrapolar) preservando `pass_pow_k` y `pass_at_1` retrocompatibles.
