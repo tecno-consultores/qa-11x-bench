@@ -8,6 +8,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) y [Ver
 
 ## [Unreleased]
 
+### Añadido
+- Documentos bilingües de gobernanza comunitaria ([`CONTRIBUTING.md`](CONTRIBUTING.md) / [`CONTRIBUTING.es.md`](CONTRIBUTING.es.md) y [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) / [`CODE_OF_CONDUCT.es.md`](CODE_OF_CONDUCT.es.md)).
+
 ## [0.1.0] - 2026-12-13
 
 ### Añadido
