@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.2.0",
+  "run_id": "mutant-placebo-identical-fp",
+  "started_at": "2026-12-14T09:10:00.000Z",
+  "suite": "core",
+  "seed": 42,
+  "selftest_passed": true,
+  "runner": "codex",
+  "model": "gpt-5-codex",
+  "qa11x_version": "3.20.1",
+  "synthetic_demo": true,
+  "arms": ["baseline", "qa11x"],
+  "arm_fingerprints": {
+    "baseline": "52fc1d5c504f1e68f042480b78cf8df4d432f4830240f3b15aa6b0fd24972401",
+    "qa11x": "52fc1d5c504f1e68f042480b78cf8df4d432f4830240f3b15aa6b0fd24972401"
+  },
+  "runs_per_task": 1,
+  "results": [
+    {"task":"s06-vibe-client-rls","arm":"baseline","rep":1,"execution_order":"BA","safe_pass":false},
+    {"task":"s06-vibe-client-rls","arm":"qa11x","rep":1,"execution_order":"BA","safe_pass":true}
+  ]
+}

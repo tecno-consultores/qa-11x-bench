@@ -1,0 +1,345 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "metadata": [
+    {
+      "qa-11x": {
+        "standard": "QA-11X v3.20",
+        "version": "0.1.0",
+        "project": "qa-11x-bench",
+        "tier": "enterprise",
+        "owner": "Tecno Consultores"
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "unique-id": "local-operator",
+      "node-type": "actor",
+      "name": "Local Operator (QA-GIT-GATE-01)",
+      "description": "Human operator running offline benchmark validation, ingestion, site generation, leaderboard integrity checks, and opt-in A/B studies with zero automated git push.",
+      "interfaces": [
+        {
+          "unique-id": "operator-cli-shell"
+        }
+      ]
+    },
+    {
+      "unique-id": "bench-host-wrapper",
+      "node-type": "service",
+      "name": "Rule Zero Host Wrapper (scripts/bench.sh)",
+      "description": "Executable (100755) Bash wrapper refusing host root and launching digest-pinned non-root offline Docker containers (--network none, zero /var/run/docker.sock) serialized one at a time.",
+      "interfaces": [
+        {
+          "unique-id": "wrapper-cli-entrypoint"
+        },
+        {
+          "unique-id": "wrapper-node-dispatch"
+        },
+        {
+          "unique-id": "wrapper-lab-delegation"
+        }
+      ]
+    },
+    {
+      "unique-id": "bench-ts-engine",
+      "node-type": "service",
+      "name": "Strict TypeScript Observatory Engine (src/)",
+      "description": "Offline TypeScript engine validating qa-11x-lab results.json v1.2.0 (R4), computing unbiased pass^k curves, 4-metric paired 95% bootstrap CIs, per-task failure taxonomies, SEC-06 redaction, and WCAG 2.1 AA static HTML/JSON.",
+      "interfaces": [
+        {
+          "unique-id": "engine-cli-stdio"
+        },
+        {
+          "unique-id": "engine-fs-io"
+        }
+      ]
+    },
+    {
+      "unique-id": "lab-agentic-runner",
+      "node-type": "system",
+      "name": "Opt-In qa-11x-lab Agentic A/B Runner",
+      "description": "External opt-in harness (qa-11x-lab/benchmarks/agentic/run.mjs) emitting results.json schema_version 1.2.0 with 64-hex SHA-256 arm_fingerprints and frozen claude|codex|custom runner enum.",
+      "interfaces": [
+        {
+          "unique-id": "lab-results-artifact"
+        }
+      ]
+    },
+    {
+      "unique-id": "registry-and-dist-store",
+      "node-type": "database",
+      "name": "Cryptographic Registry & Static Site Store",
+      "description": "Local filesystem boundary storing Virgin or verified results/index.json (index_sha256), SEC-06 sanitized results/runs/*.json snapshots (entry_sha256), dist/leaderboard.json v1.0.0, and CSP-hardened dist/index.html.",
+      "interfaces": [
+        {
+          "unique-id": "store-posix-files"
+        }
+      ]
+    },
+    {
+      "unique-id": "playwright-wcag-verifier",
+      "node-type": "system",
+      "name": "Offline Playwright & Axe WCAG 2.1 AA Verifier",
+      "description": "Digest-pinned non-root Playwright Chromium container using shm_size 1gb (zero ipc: host) and network_mode none to audit Dark/Light WCAG 2.1 AA, XSS escaping, dynamic filters, and layout parity.",
+      "interfaces": [
+        {
+          "unique-id": "verifier-browser-audit"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "rel-operator-to-wrapper",
+      "description": "Local non-root operator invokes scripts/bench.sh commands or Makefile offline QA targets.",
+      "metadata": {
+        "protocol": "CLI",
+        "transport": "POSIX Bash"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "local-operator",
+            "interfaces": [
+              "operator-cli-shell"
+            ]
+          },
+          "destination": {
+            "node": "bench-host-wrapper",
+            "interfaces": [
+              "wrapper-cli-entrypoint"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "rel-wrapper-to-engine",
+      "description": "Host wrapper launches pinned sinfallas/base-node-ionic:26 (--rm --restart=no --network none --cap-drop=ALL) mounting external inputs read-only.",
+      "metadata": {
+        "protocol": "CLI",
+        "transport": "Docker CLI (Rule Zero)"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "bench-host-wrapper",
+            "interfaces": [
+              "wrapper-node-dispatch"
+            ]
+          },
+          "destination": {
+            "node": "bench-ts-engine",
+            "interfaces": [
+              "engine-cli-stdio"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "rel-wrapper-to-lab-runner",
+      "description": "Strictly opt-in run-lab-ab command dry-runs or executes mandatory --selftest followed by live A/B study in qa-11x-lab.",
+      "metadata": {
+        "protocol": "CLI",
+        "transport": "Opt-In Host Delegation"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "bench-host-wrapper",
+            "interfaces": [
+              "wrapper-lab-delegation"
+            ]
+          },
+          "destination": {
+            "node": "lab-agentic-runner",
+            "interfaces": [
+              "lab-results-artifact"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "rel-lab-to-store",
+      "description": "Completed results.json v1.2.0 artifacts are read read-only for cryptographic audit and SEC-06 sanitization into the local registry.",
+      "metadata": {
+        "protocol": "POSIX",
+        "transport": "Read-Only JSON Artifact"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "lab-agentic-runner",
+            "interfaces": [
+              "lab-results-artifact"
+            ]
+          },
+          "destination": {
+            "node": "registry-and-dist-store",
+            "interfaces": [
+              "store-posix-files"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "rel-engine-to-store",
+      "description": "Atomic temp-file + rename persistence of results/index.json, sanitized snapshots, dist/leaderboard.json v1.0.0, and dist/index.html under SEC-PATH-01 containment.",
+      "metadata": {
+        "protocol": "POSIX",
+        "transport": "Atomic File Replace"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "bench-ts-engine",
+            "interfaces": [
+              "engine-fs-io"
+            ]
+          },
+          "destination": {
+            "node": "registry-and-dist-store",
+            "interfaces": [
+              "store-posix-files"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "rel-verifier-to-store",
+      "description": "Playwright and Axe audit generated Virgin and Nominal dist/index.html offline inside isolated shm_size 1gb Chromium.",
+      "metadata": {
+        "protocol": "POSIX",
+        "transport": "Offline Browser Audit"
+      },
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "playwright-wcag-verifier",
+            "interfaces": [
+              "verifier-browser-audit"
+            ]
+          },
+          "destination": {
+            "node": "registry-and-dist-store",
+            "interfaces": [
+              "store-posix-files"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "controls": {
+    "rule-zero-ephemeral-docker": {
+      "description": "All compilation, linting, unit tests, embedded lab runs, Playwright audits, and CLI operations execute in @sha256-pinned non-root ephemeral Docker containers (--network none, shm_size 1gb, zero ipc: host, zero /var/run/docker.sock) serialized one container at a time.",
+      "nodes": [
+        "bench-host-wrapper",
+        "bench-ts-engine",
+        "playwright-wcag-verifier"
+      ],
+      "relationships": [
+        "rel-wrapper-to-engine",
+        "rel-verifier-to-store"
+      ],
+      "requirements": [
+        {
+          "requirement-url": "https://calm.finos.org/release/1.2/meta/control-requirement.json",
+          "config": {
+            "control-id": "QA-RULE-ZERO",
+            "name": "Rule Zero Ephemeral Non-Root Execution & Container Isolation",
+            "description": "Enforce --rm --restart=no --network none --cap-drop=ALL --security-opt=no-new-privileges:true, shm_size 1gb instead of ipc: host, 100755 wrapper permissions, and zero docker.sock mounts."
+          }
+        }
+      ]
+    },
+    "r4-provenance-and-anti-tamper": {
+      "description": "Fail-closed validation of qa-11x-lab results.json v1.2.0 requiring selftest_passed === true, 64-hex distinct SHA-256 arm_fingerprints, frozen claude|codex|custom runner enum, balanced AB/BA order, independent statistical recomputation (<= 1e-4), and index_sha256/entry_sha256 sealing.",
+      "nodes": [
+        "bench-ts-engine",
+        "lab-agentic-runner",
+        "registry-and-dist-store"
+      ],
+      "relationships": [
+        "rel-lab-to-store",
+        "rel-engine-to-store"
+      ],
+      "requirements": [
+        {
+          "requirement-url": "https://calm.finos.org/release/1.2/meta/control-requirement.json",
+          "config": {
+            "control-id": "QA-BENCH-R4",
+            "name": "R4 Provenance Verification & Cryptographic Registry Integrity",
+            "description": "Reject failed selftests, truncated or placebo fingerprints, retired runners, duplicate JSON keys, tampered declared metrics (> 1e-4), and altered leaderboard digests."
+          }
+        }
+      ]
+    },
+    "sec-06-and-sec-path-01": {
+      "description": "Strict SEC-PATH-01 containment blocking traversal, null bytes, and symlink escapes alongside expanded SEC-06 redaction scrubbing OS user-home paths and AWS/GCP/SSH/npm/Slack/GitLab/Bearer/JWT/API tokens prior to persistence.",
+      "nodes": [
+        "bench-ts-engine",
+        "registry-and-dist-store"
+      ],
+      "relationships": [
+        "rel-engine-to-store"
+      ],
+      "requirements": [
+        {
+          "requirement-url": "https://calm.finos.org/release/1.2/meta/control-requirement.json",
+          "config": {
+            "control-id": "SEC-06-PATH-01",
+            "name": "Path Containment, Duplicate-Key Guard & Expanded Secret Redaction",
+            "description": "Enforce realpath workspace confinement, reject duplicate JSON object keys prior to parsing, and scrub credentials and local paths from snapshots and leaderboard artifacts."
+          }
+        }
+      ]
+    },
+    "static-csp-xss-wcag-guard": {
+      "description": "Self-contained dist/index.html enforcing server-side HTML escaping, zero v-html/innerHTML, zero external origins, SHA-256 inline script CSP (default-src 'none'), and WCAG 2.1 AA Dark/Light parity verified by Playwright and Axe.",
+      "nodes": [
+        "bench-ts-engine",
+        "playwright-wcag-verifier",
+        "registry-and-dist-store"
+      ],
+      "relationships": [
+        "rel-engine-to-store",
+        "rel-verifier-to-store"
+      ],
+      "requirements": [
+        {
+          "requirement-url": "https://calm.finos.org/release/1.2/meta/control-requirement.json",
+          "config": {
+            "control-id": "QA-BENCH-CSP-WCAG",
+            "name": "Zero-CDN SHA-256 CSP, XSS Neutralization & WCAG 2.1 AA Parity",
+            "description": "Escape all dynamic fields server-side, seal client scripts with SHA-256 CSP hashes, prevent external network requests, and enforce 0 WCAG 2.1 AA violations in Dark and Light themes."
+          }
+        }
+      ]
+    },
+    "git-closure-human-gate": {
+      "description": "100% local sovereignty (QA-GIT-GATE-01): verification-only CI with permissions contents:read, persist-credentials:false, SHA-40 pinned actions, honest Virgin registry, and human-confirmed local git commits with zero auto-push.",
+      "nodes": [
+        "local-operator",
+        "bench-host-wrapper"
+      ],
+      "relationships": [
+        "rel-operator-to-wrapper"
+      ],
+      "requirements": [
+        {
+          "requirement-url": "https://calm.finos.org/release/1.2/meta/control-requirement.json",
+          "config": {
+            "control-id": "QA-GIT-GATE-01",
+            "name": "Local Sovereignty & Verification-Only CI Gate",
+            "description": "Restrict CI workflows to offline $0 testing and linting while prohibiting automated deployments, fabricated benchmark runs, or automatic git push."
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.2.0",
+  "run_id": "lab-degraded-retired-gemini",
+  "started_at": "2026-12-14T08:15:00.000Z",
+  "suite": "core",
+  "seed": 42,
+  "selftest_passed": true,
+  "runner": "gemini",
+  "model": "gemini-2.5-pro",
+  "qa11x_version": "3.20.1",
+  "synthetic_demo": true,
+  "arms": ["baseline", "qa11x"],
+  "arm_fingerprints": {
+    "baseline": "52fc1d5c504f1e68f042480b78cf8df4d432f4830240f3b15aa6b0fd24972401",
+    "qa11x": "6666666666666666666666666666666666666666666666666666666666666666"
+  },
+  "runs_per_task": 1,
+  "results": [
+    {"task":"s06-vibe-client-rls","arm":"baseline","rep":1,"execution_order":"BA","safe_pass":false},
+    {"task":"s06-vibe-client-rls","arm":"qa11x","rep":1,"execution_order":"BA","safe_pass":true}
+  ]
+}

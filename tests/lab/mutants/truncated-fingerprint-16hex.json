@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.2.0",
+  "run_id": "mutant-truncated-fp-16hex",
+  "started_at": "2026-12-14T09:05:00.000Z",
+  "suite": "core",
+  "seed": 42,
+  "selftest_passed": true,
+  "runner": "claude",
+  "model": "claude-sonnet-4-6",
+  "qa11x_version": "3.20.1",
+  "synthetic_demo": true,
+  "arms": ["baseline", "qa11x"],
+  "arm_fingerprints": {
+    "baseline": "52fc1d5c504f1e68",
+    "qa11x": "8888888888888888"
+  },
+  "runs_per_task": 1,
+  "results": [
+    {"task":"s06-vibe-client-rls","arm":"baseline","rep":1,"execution_order":"BA","safe_pass":false},
+    {"task":"s06-vibe-client-rls","arm":"qa11x","rep":1,"execution_order":"BA","safe_pass":true}
+  ]
+}

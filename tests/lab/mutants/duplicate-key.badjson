@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.2.0",
+  "run_id": "mutant-duplicate-key",
+  "selftest_passed": false,
+  "selftest_passed": true,
+  "started_at": "2026-12-14T09:15:00.000Z",
+  "suite": "core",
+  "seed": 42,
+  "runner": "claude",
+  "arms": ["baseline", "qa11x"],
+  "arm_fingerprints": {
+    "baseline": "52fc1d5c504f1e68f042480b78cf8df4d432f4830240f3b15aa6b0fd24972401",
+    "qa11x": "9999999999999999999999999999999999999999999999999999999999999999"
+  },
+  "runs_per_task": 1,
+  "results": []
+}

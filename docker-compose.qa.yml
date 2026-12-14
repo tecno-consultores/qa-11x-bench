@@ -38,7 +38,7 @@ services:
     pull_policy: if_not_present
     network_mode: none
     restart: "no"
-    ipc: host
+    shm_size: "1gb"
     cpus: "${QA_CPU_LIMIT:-2.0}"
     mem_limit: 2g
     pids_limit: 512

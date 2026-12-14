@@ -11,7 +11,7 @@ import {
   validateRunPath,
   validateRunRecord,
 } from '../src/validator.js';
-import { BASELINE_FP, buildSyntheticRun } from './fixtures/syntheticFixtures.js';
+import { BASELINE_FP, QA11X_FP, buildSyntheticRun } from './fixtures/syntheticFixtures.js';
 
 const tempDirs: string[] = [];
 
@@ -30,8 +30,8 @@ afterEach(() => {
   }
 });
 
-describe('validator.ts — JSON duplicate-key guard & SEC-PATH-01 containment', () => {
-  it('parses valid nested JSON including escapes, empty objects, and empty arrays', () => {
+describe('validator.ts — JSON duplicate-key guard & SEC-PATH-01 containment (REQ-001)', () => {
+  it('REQ-001: parses valid nested JSON including escapes, empty objects, and empty arrays', () => {
     const raw = '{"a": [], "b": {}, "c": "hello \\"world\\" \\u0041", "d": [1, true, null]}';
     expect(parseJsonNoDuplicateKeys(raw)).toEqual({
       a: [],
@@ -41,7 +41,7 @@ describe('validator.ts — JSON duplicate-key guard & SEC-PATH-01 containment', 
     });
   });
 
-  it('rejects duplicate JSON keys at top level and nested depths', () => {
+  it('REQ-001: rejects duplicate JSON keys at top level and nested depths', () => {
     expect(() => parseJsonNoDuplicateKeys('{"suite":"core","suite":"extended"}')).toThrow(
       /Duplicate JSON key/i,
     );
@@ -50,7 +50,7 @@ describe('validator.ts — JSON duplicate-key guard & SEC-PATH-01 containment', 
     );
   });
 
-  it('rejects malformed or truncated JSON tokens', () => {
+  it('REQ-001: rejects malformed or truncated JSON tokens', () => {
     expect(() => parseJsonNoDuplicateKeys('{"a":1} trailing')).toThrow(/trailing/i);
     expect(() => parseJsonNoDuplicateKeys('"unterminated')).toThrow(/Unterminated/i);
     expect(() => parseJsonNoDuplicateKeys('"bad\\')).toThrow(/Unterminated/i);
@@ -60,7 +60,7 @@ describe('validator.ts — JSON duplicate-key guard & SEC-PATH-01 containment', 
     expect(() => parseJsonNoDuplicateKeys('')).toThrow(/Unexpected JSON token/i);
   });
 
-  it('blocks path traversal, null bytes, and symlink escapes (SEC-PATH-01)', () => {
+  it('REQ-001: blocks path traversal, null bytes, and symlink escapes (SEC-PATH-01)', () => {
     const base = makeTempDir('qa11x-secpath-');
     const outside = makeTempDir('qa11x-outside-');
     const safeFile = path.join(base, 'run.json');
@@ -76,18 +76,70 @@ describe('validator.ts — JSON duplicate-key guard & SEC-PATH-01 containment', 
   });
 });
 
-describe('validator.ts — provenance, balance, anti-tamper & warnings', () => {
-  it('accepts Nominal extended (N=12, runs=5) with zero warnings', () => {
-    const run = buildSyntheticRun({ suite: 'extended', runsPerTask: 5 });
-    const res = validateRunRecord(run);
-    expect(res.ok).toBe(true);
-    if (res.ok) {
-      expect(res.warnings).toEqual([]);
-      expect(res.metrics.task_count).toBe(12);
+describe('validator.ts — R4 v1.2.0 provenance, balance, anti-tamper & warnings (REQ-001)', () => {
+  it('REQ-001: accepts Nominal extended v1.2.0 (N=12, runs=5) with frozen runners', () => {
+    for (const runner of ['claude', 'codex', 'custom'] as const) {
+      const run = buildSyntheticRun({ suite: 'extended', runsPerTask: 5, runner });
+      const res = validateRunRecord({ ...run, runs_per_cell: 5 });
+      expect(res.ok).toBe(true);
+      if (res.ok) {
+        expect(res.record.schema_version).toBe('1.2.0');
+        expect(res.warnings).toEqual([]);
+        expect(res.metrics.task_count).toBe(12);
+      }
     }
   });
 
-  it('emits explicit methodological warnings for core N=8, runs<5, and NOT_APPLICABLE>20%', () => {
+  it('REQ-001: rejects gemini runner, bad schema_version, runs conflict, and bad cell fp', () => {
+    const base = buildSyntheticRun({ suite: 'core', runsPerTask: 2 });
+
+    const geminiRes = validateRunRecord({ ...base, runner: 'gemini' });
+    expect(geminiRes.ok).toBe(false);
+    if (!geminiRes.ok) {
+      expect(geminiRes.errors.some((e) => e.includes('claude|codex|custom'))).toBe(true);
+    }
+
+    const badSchema = validateRunRecord({ ...base, schema_version: '2.0.0' });
+    expect(badSchema.ok).toBe(false);
+    if (!badSchema.ok) {
+      expect(badSchema.errors.some((e) => e.includes('schema_version'))).toBe(true);
+    }
+
+    const conflictRuns = validateRunRecord({ ...base, runs_per_task: 2, runs_per_cell: 3 });
+    expect(conflictRuns.ok).toBe(false);
+    if (!conflictRuns.ok) {
+      expect(conflictRuns.errors.some((e) => e.includes('Conflicting'))).toBe(true);
+    }
+
+    const shortFp = validateRunRecord({
+      ...base,
+      arm_fingerprints: { baseline: BASELINE_FP.slice(0, 16), qa11x: QA11X_FP },
+    });
+    expect(shortFp.ok).toBe(false);
+
+    const legacyPlaceboFp = validateRunRecord({
+      ...base,
+      arm_fingerprints: { baseline: 'baseline-none', qa11x: QA11X_FP },
+    });
+    expect(legacyPlaceboFp.ok).toBe(false);
+
+    const badCellFp = validateRunRecord({
+      ...base,
+      results: [{ ...base.results[0]!, arm_fingerprint: 'not-hex' }, ...base.results.slice(1)],
+    });
+    expect(badCellFp.ok).toBe(false);
+
+    const mismatchCellFp = validateRunRecord({
+      ...base,
+      results: [{ ...base.results[0]!, arm_fingerprint: 'c'.repeat(64) }, ...base.results.slice(1)],
+    });
+    expect(mismatchCellFp.ok).toBe(false);
+    if (!mismatchCellFp.ok) {
+      expect(mismatchCellFp.errors.some((e) => e.includes('arm_fingerprint mismatch'))).toBe(true);
+    }
+  });
+
+  it('REQ-001: emits warnings for core N=8, runs<5, and NOT_APPLICABLE>20%', () => {
     const run = buildSyntheticRun({
       suite: 'core',
       runsPerTask: 3,
@@ -103,7 +155,7 @@ describe('validator.ts — provenance, balance, anti-tamper & warnings', () => {
     }
   });
 
-  it('rejects selftest_passed=false, tampered p_value, pass^k > pass@1, safe_pass > 1, cost_usd < 0', () => {
+  it('REQ-001: rejects selftest=false, tampered p_value, pass^k>pass@1, cost<0', () => {
     const base = buildSyntheticRun({ suite: 'core', runsPerTask: 2 });
 
     const noSelftest = validateRunRecord({ ...base, selftest_passed: false });
@@ -134,7 +186,7 @@ describe('validator.ts — provenance, balance, anti-tamper & warnings', () => {
     expect(negCost.ok).toBe(false);
   });
 
-  it('rejects invalid headers, arms, fingerprints, task counts, and unbalanced AB/BA order', () => {
+  it('REQ-001: rejects bad headers, arms, fingerprints, counts, and AB/BA order', () => {
     expect(validateRunRecord(null).ok).toBe(false);
 
     const base = buildSyntheticRun({ suite: 'core', runsPerTask: 1 });
@@ -211,7 +263,7 @@ describe('validator.ts — provenance, balance, anti-tamper & warnings', () => {
     expect(validateRunRecord(badOutcomes).ok).toBe(false);
   });
 
-  it('loads run.json or results.json from a directory and rejects missing files or traversal', () => {
+  it('REQ-001: loads run.json/results.json and rejects missing files or traversal', () => {
     const dir = makeTempDir('qa11x-runpath-');
     const run = buildSyntheticRun({ suite: 'core', runsPerTask: 2 });
 
@@ -236,6 +288,7 @@ describe('validator.ts — provenance, balance, anti-tamper & warnings', () => {
       expect(travRes.errors[0]).toMatch(/SEC-PATH-01/);
     }
 
+    // Legacy 1.1.0 fixture still validates when all 1.2.0 provenance invariants pass
     const fixturePath = path.resolve('tests/fixtures/synthetic-extended-run.json');
     const fixtureRes = validateRunPath(fixturePath, { baseDir: path.resolve('tests/fixtures') });
     expect(fixtureRes.ok).toBe(true);
@@ -245,7 +298,7 @@ describe('validator.ts — provenance, balance, anti-tamper & warnings', () => {
     }
   });
 
-  it('supports optional metadata aliases, mutation counts, null metrics, and detects incomplete pairs', () => {
+  it('REQ-001: supports metadata aliases, mutation counts, nulls, and incomplete pairs', () => {
     const base = buildSyntheticRun({ suite: 'core', runsPerTask: 1 });
     const rest = Object.fromEntries(
       Object.entries(base).filter(
@@ -258,6 +311,7 @@ describe('validator.ts — provenance, balance, anti-tamper & warnings', () => {
       runs_per_cell: base.runs_per_task,
       outcomes: base.results.map((cell, idx) => ({
         ...cell,
+        arm_fingerprint: undefined,
         cost_usd: idx === 0 ? null : cell.cost_usd,
         workspace_rel: 'workspaces/sample',
         mutation: { status: 'KILLED', killed: true, applicableCount: 2, killedCount: 2 },
@@ -266,12 +320,11 @@ describe('validator.ts — provenance, balance, anti-tamper & warnings', () => {
     const okRes = validateRunRecord(aliased);
     expect(okRes.ok).toBe(true);
     if (okRes.ok) {
-      expect(okRes.record.schema_version).toBe('1.1.0');
+      expect(okRes.record.schema_version).toBe('1.2.0');
       expect(okRes.record.model).toBe('unspecified');
       expect(okRes.record.qa11x_version).toBe('unknown');
     }
 
-    // Object value in numeric field exercises JSON formatting branch; duplicate arm triggers incomplete pair
     const badObj = {
       ...base,
       results: [
@@ -285,8 +338,8 @@ describe('validator.ts — provenance, balance, anti-tamper & warnings', () => {
     const dupArmPair = {
       ...base,
       results: [
-        { ...base.results[0]!, arm: 'baseline' },
-        { ...base.results[1]!, arm: 'baseline' },
+        { ...base.results[0]!, arm: 'baseline', arm_fingerprint: BASELINE_FP },
+        { ...base.results[1]!, arm: 'baseline', arm_fingerprint: BASELINE_FP },
         ...base.results.slice(2),
       ],
     };
@@ -296,7 +349,6 @@ describe('validator.ts — provenance, balance, anti-tamper & warnings', () => {
       expect(dupPairRes.errors.some((e) => e.includes('Incomplete paired'))).toBe(true);
     }
 
-    // Missing file path error
     expect(validateRunPath(path.join(makeTempDir('qa11x-missing-'), 'missing.json')).ok).toBe(
       false,
     );

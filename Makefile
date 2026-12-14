@@ -3,7 +3,7 @@
 #
 # Rule Zero QA-11X Makefile for qa-11x-bench (100% offline Docker QA, $0 API spend).
 
-.PHONY: help install build qa-lint qa-unit qa-e2e qa-bats qa-all qa-clean clean
+.PHONY: help install build qa-lint qa-unit qa-e2e qa-bats qa-lab qa-lab-e2e qa-all qa-clean clean
 
 COMPOSE_FILE ?= docker-compose.qa.yml
 PROJECT_DIR ?= $(CURDIR)
@@ -16,14 +16,16 @@ export QA_MAX_CONCURRENT_CONTAINERS := 1
 
 help:
 	@echo "qa-11x-bench — Rule Zero Docker QA targets ($0 offline verification):"
-	@echo "  make install   - Hydrate node_modules from pnpm-lock.yaml inside pinned Node 26 Docker"
-	@echo "  make build     - Compile TypeScript engine & CLI to dist/ (offline Docker)"
-	@echo "  make qa-lint   - Run ESLint, Prettier, tsc --noEmit, ShellCheck (-x) & shfmt (offline Docker)"
-	@echo "  make qa-unit   - Run Vitest unit suite (>=95% lines/branches/functions/statements, offline Docker)"
-	@echo "  make qa-e2e    - Build site & run Playwright + Axe WCAG 2.1 AA E2E at 1280x720 (offline Docker)"
-	@echo "  make qa-bats   - Run BATS + rootless kcov suite for scripts/bench.sh (offline Docker)"
-	@echo "  make qa-all    - Execute full serialized QA gate (build -> qa-lint -> qa-unit -> qa-e2e -> qa-bats)"
-	@echo "  make qa-clean  - Clean Level-1 caches and orphan Compose state (preserves results/ & Docker images)"
+	@echo "  make install    - Hydrate node_modules from pnpm-lock.yaml inside pinned Node 26 Docker"
+	@echo "  make build      - Compile TypeScript engine & CLI to dist/ (offline Docker)"
+	@echo "  make qa-lint    - Run ESLint, Prettier, tsc --noEmit, ShellCheck (-x) & shfmt (offline Docker)"
+	@echo "  make qa-unit    - Run Vitest unit suite (>=95% lines/branches/functions/statements, offline Docker)"
+	@echo "  make qa-e2e     - Build site & run Playwright + Axe WCAG 2.1 AA E2E at 1280x720 (offline Docker)"
+	@echo "  make qa-bats    - Run BATS + rootless kcov suite for scripts/bench.sh (offline Docker)"
+	@echo "  make qa-lab     - Run embedded offline laboratory (<60s, $0, Zero-Footprint, R4 & mutants)"
+	@echo "  make qa-lab-e2e - Run embedded Playwright + Axe WCAG 2.1 AA lab (shm_size: 1gb, offline)"
+	@echo "  make qa-all     - Execute full serialized QA gate (build -> qa-lint -> qa-unit -> qa-e2e -> qa-bats)"
+	@echo "  make qa-clean   - Clean Level-1 caches and orphan Compose state (preserves results/ & Docker images)"
 
 install:
 	@echo "📦 [Install] Installing frozen pnpm dependencies in pinned Node 26 Docker..."
@@ -77,12 +79,26 @@ qa-e2e: build
 	@echo "✔ [E2E] Playwright + Axe WCAG 2.1 AA verified (dark & light, Virgin & Nominal)."
 
 qa-bats:
-	@echo "🦇 [BATS + kcov] Running Bash tests & rootless kcov coverage offline in Docker..."
+	@echo "🦇 [BATS + kcov] Running Bash tests & rootless kcov coverage (>=95%) offline in Docker..."
 	@mkdir -p .agents/.cache/coverage
 	@docker compose --project-directory "$(PROJECT_DIR)" -f "$(COMPOSE_FILE)" run --rm -T \
 		-u "$(QA_UID):$(QA_GID)" qa-bash \
-		python3 -c 'import os, pathlib, re, shutil, stat, subprocess, sys; shutil.rmtree("/tmp/kcov-bash", ignore_errors=True); pathlib.Path("/tmp/kcov-env.sh").write_text("if [[ \"$${KCOV_BASH_XTRACEFD:-}\" =~ ^[0-9]+$$ ]] && [ -p \"/proc/$${BASHPID}/fd/$${KCOV_BASH_XTRACEFD}\" ]; then\n  PS4=\x27kcov@$${BASH_SOURCE}@$${LINENO}@\x27\n  BASH_XTRACEFD=\"$${KCOV_BASH_XTRACEFD}\"\n  set -x\nfi\n", encoding="utf-8"); rb = pathlib.Path("/tmp/run-bats.sh"); rb.write_text("#!/usr/bin/env bash\nexport -n BASH_XTRACEFD 2>/dev/null || unset BASH_XTRACEFD\nexport BASH_ENV=/tmp/kcov-env.sh\nexec bats \"$$@\"\n", encoding="utf-8"); rb.chmod(rb.stat().st_mode | stat.S_IXUSR); p = subprocess.run(["kcov", "--bash-dont-parse-binary-dir", "--include-path=/app/scripts", "--exclude-pattern=/app/tests,/tmp/kcov-bash,/tmp/kcov-env.sh,/tmp/run-bats.sh,.bats.src", "/tmp/kcov-bash", "/tmp/run-bats.sh", "tests/bats/"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True); sys.stdout.write(p.stdout); (sys.stderr.write("\n".join(p.stderr.splitlines()[-40:]) + "\n") if p.returncode != 0 and "\nnot ok " not in ("\n" + p.stdout) else None); sys.exit(p.returncode) if p.returncode != 0 else None; xmls = sorted(x for x in pathlib.Path("/tmp/kcov-bash").rglob("cobertura.xml") if not x.parent.is_symlink()); mxmls = [x for x in xmls if x.parent.name == "kcov-merged"]; src = (mxmls[0] if mxmls else xmls[0]) if xmls else None; sys.exit(1) if src is None else None; raw = src.read_text(encoding="utf-8"); sys.exit(1) if "<!ENTITY" in raw.upper() else None; san = re.sub(r"<!DOCTYPE\s+coverage\s+[^\s[\]<>][^[\]<>]*>\r?\n?", "", raw, flags=re.I); out_p = pathlib.Path("/app/.agents/.cache/coverage/bash.xml"); out_p.write_text(san, encoding="utf-8"); os.chmod(out_p, 0o600)'
-	@echo "✔ [BATS + kcov] Suites passed and Cobertura XML written to .agents/.cache/coverage/bash.xml."
+		python3 -c 'import json, os, pathlib, re, shutil, stat, subprocess, sys; shutil.rmtree("/tmp/kcov-bash", ignore_errors=True); pathlib.Path("/tmp/kcov-env.sh").write_text("if [[ \"$${KCOV_BASH_XTRACEFD:-}\" =~ ^[0-9]+$$ ]] && [ -p \"/proc/$${BASHPID}/fd/$${KCOV_BASH_XTRACEFD}\" ]; then\n  PS4=\x27kcov@$${BASH_SOURCE}@$${LINENO}@\x27\n  BASH_XTRACEFD=\"$${KCOV_BASH_XTRACEFD}\"\n  set -x\nfi\n", encoding="utf-8"); rb = pathlib.Path("/tmp/run-bats.sh"); rb.write_text("#!/usr/bin/env bash\nexport -n BASH_XTRACEFD 2>/dev/null || unset BASH_XTRACEFD\nexport BASH_ENV=/tmp/kcov-env.sh\nexec bats \"$$@\"\n", encoding="utf-8"); rb.chmod(rb.stat().st_mode | stat.S_IXUSR); p = subprocess.run(["kcov", "--bash-dont-parse-binary-dir", "--include-path=/app/scripts", "--exclude-pattern=/app/tests,/tmp/kcov-bash,/tmp/kcov-env.sh,/tmp/run-bats.sh,.bats.src", "/tmp/kcov-bash", "/tmp/run-bats.sh", "tests/bats/"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True); sys.stdout.write(p.stdout); (sys.stderr.write("\n".join(p.stderr.splitlines()[-40:]) + "\n") if p.returncode != 0 and "\nnot ok " not in ("\n" + p.stdout) else None); sys.exit(p.returncode) if p.returncode != 0 else None; xmls = sorted(x for x in pathlib.Path("/tmp/kcov-bash").rglob("cobertura.xml") if not x.parent.is_symlink()); mxmls = [x for x in xmls if x.parent.name == "kcov-merged"]; src = (mxmls[0] if mxmls else xmls[0]) if xmls else None; sys.exit(1) if src is None else None; raw = src.read_text(encoding="utf-8"); sys.exit(1) if "<!ENTITY" in raw.upper() else None; san = re.sub(r"<!DOCTYPE\s+coverage\s+[^\s[\]<>][^[\]<>]*>\r?\n?", "", raw, flags=re.I); out_p = pathlib.Path("/app/.agents/.cache/coverage/bash.xml"); out_p.write_text(san, encoding="utf-8"); os.chmod(out_p, 0o600); jfs = sorted(x for x in pathlib.Path("/tmp/kcov-bash").rglob("coverage.json") if not x.parent.is_symlink()); mjfs = [x for x in jfs if x.parent.name == "kcov-merged"] or jfs; ds = [json.loads(x.read_text(encoding="utf-8")) for x in mjfs]; tot = sum(int(d.get("total_lines", 0)) for d in ds); cov = sum(int(d.get("covered_lines", 0)) for d in ds); pct = (cov * 100.0 / tot) if tot > 0 else 0.0; print(f"kcov Bash coverage: {pct:.2f}% ({cov}/{tot} lines, min >= 95.0%)"); sys.exit(0 if pct >= 95.0 else 1)'
+	@echo "✔ [BATS + kcov] Suites passed (>=95% coverage) and Cobertura XML written to .agents/.cache/coverage/bash.xml."
+
+qa-lab: build
+	@echo "🧪 [Lab] Running embedded offline laboratory (<60s, $0 API spend, Zero-Footprint)..."
+	@docker compose --project-directory "$(PROJECT_DIR)" -f "$(COMPOSE_FILE)" run --rm -T \
+		-u "$(QA_UID):$(QA_GID)" qa-node \
+		node tests/lab/verify-lab.mjs
+	@echo "✔ [Lab] Embedded offline laboratory passed (R4, trimodal fixtures & adversarial mutants)."
+
+qa-lab-e2e: build
+	@echo "🎭 [Lab E2E] Running embedded Playwright + Axe WCAG 2.1 AA lab (shm_size: 1gb, offline)..."
+	@docker compose --project-directory "$(PROJECT_DIR)" -f "$(COMPOSE_FILE)" run --rm -T \
+		-u "$(QA_UID):$(QA_GID)" qa-e2e \
+		node tests/lab/leaderboard.e2e.mjs
+	@echo "✔ [Lab E2E] Embedded Playwright + Axe WCAG 2.1 AA verified (Dark & Light, 0 violations)."
 
 qa-all: build qa-lint qa-unit qa-e2e qa-bats
 	@echo "✅ [QA-11X] All offline verification suites passed ($0 API spend)."

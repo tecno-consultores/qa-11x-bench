@@ -5,9 +5,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ingestRun, loadResultsIndex, validateRegistry } from './registry.js';
+import {
+  ingestRun,
+  loadResultsIndex,
+  validateRegistry,
+  verifyLeaderboardPath,
+} from './registry.js';
 import { buildSite } from './renderer.js';
-import { PACKAGE_VERSION, type LeaderboardEntry, type ResultsIndex } from './types.js';
+import {
+  PACKAGE_VERSION,
+  type LeaderboardEntry,
+  type LeaderboardVerificationResult,
+  type ResultsIndex,
+} from './types.js';
 import { validateRunPath } from './validator.js';
 
 export interface CliIo {
@@ -18,6 +28,7 @@ export interface CliIo {
 interface ParsedCliOptions {
   readonly command: string;
   readonly runPath?: string;
+  readonly leaderboardPath?: string;
   readonly resultsDir: string;
   readonly outDir: string;
   readonly json: boolean;
@@ -37,16 +48,18 @@ const HELP_TEXT = [
   `qa-11x-bench v${PACKAGE_VERSION} — Reproducible A/B Agentic Benchmark Observatory`,
   '',
   'Usage:',
-  '  qa-11x-bench validate   [--run <path> | --results-dir <dir>] [--json]',
-  '  qa-11x-bench ingest     --run-dir <path> [--results-dir <dir>] [--json]',
-  '  qa-11x-bench build-site [--results-dir <dir>] [--out-dir <dir>] [--json]',
-  '  qa-11x-bench summary    [--results-dir <dir>] [--markdown | --json]',
+  '  qa-11x-bench validate           [--run <path> | --results-dir <dir>] [--json]',
+  '  qa-11x-bench ingest             --run-dir <path> [--results-dir <dir>] [--json]',
+  '  qa-11x-bench build-site         [--results-dir <dir>] [--out-dir <dir>] [--json]',
+  '  qa-11x-bench verify-leaderboard <path> [--json]',
+  '  qa-11x-bench summary            [--results-dir <dir>] [--markdown | --json]',
   '  qa-11x-bench --version',
   '  qa-11x-bench --help',
 ].join('\n');
 
 interface MutableFlags {
   runPath?: string;
+  leaderboardPath?: string;
   resultsDir: string;
   outDir: string;
   json: boolean;
@@ -64,6 +77,9 @@ function consumeFlagPair(
     },
     '--run-dir': (val) => {
       flags.runPath = val;
+    },
+    '--file': (val) => {
+      flags.leaderboardPath = val;
     },
     '--results-dir': (val) => {
       flags.resultsDir = val;
@@ -83,14 +99,42 @@ function consumeFlagPair(
   return true;
 }
 
-function parseFlagToken(argv: readonly string[], index: number, flags: MutableFlags): number {
-  const flag = argv[index] ?? '';
+function consumeSimpleFlag(flag: string, flags: MutableFlags): boolean {
   if (flag === '--json') {
     flags.json = true;
-    return index + 1;
+    return true;
   }
   if (flag === '--markdown') {
     flags.markdown = true;
+    return true;
+  }
+  return false;
+}
+
+function consumePositionalArg(
+  flag: string,
+  flags: MutableFlags,
+  allowPositional: boolean,
+): boolean {
+  if (!allowPositional || flag.startsWith('-') || flags.leaderboardPath !== undefined) {
+    return false;
+  }
+  flags.leaderboardPath = flag;
+  return true;
+}
+
+function consumeSingleToken(flag: string, flags: MutableFlags, allowPositional: boolean): boolean {
+  return consumeSimpleFlag(flag, flags) || consumePositionalArg(flag, flags, allowPositional);
+}
+
+function parseFlagToken(
+  argv: readonly string[],
+  index: number,
+  flags: MutableFlags,
+  allowPositional: boolean,
+): number {
+  const flag = argv[index] ?? '';
+  if (consumeSingleToken(flag, flags, allowPositional)) {
     return index + 1;
   }
   if (consumeFlagPair(flag, argv[index + 1], flags)) {
@@ -110,11 +154,15 @@ function buildParsedOptions(command: string, flags: MutableFlags): ParsedCliOpti
     json: flags.json,
     markdown: flags.markdown,
   };
-  return flags.runPath === undefined ? base : { ...base, runPath: flags.runPath };
+  const withRun = flags.runPath === undefined ? base : { ...base, runPath: flags.runPath };
+  return flags.leaderboardPath === undefined
+    ? withRun
+    : { ...withRun, leaderboardPath: flags.leaderboardPath };
 }
 
 function parseCliArgs(argv: readonly string[]): ParsedCliOptions {
   const command = argv[0] ?? '--help';
+  const allowPositional = command === 'verify-leaderboard';
   const flags: MutableFlags = {
     resultsDir: path.resolve('results'),
     outDir: path.resolve('dist'),
@@ -123,7 +171,7 @@ function parseCliArgs(argv: readonly string[]): ParsedCliOptions {
   };
   let i = 1;
   while (i < argv.length) {
-    i = parseFlagToken(argv, i, flags);
+    i = parseFlagToken(argv, i, flags, allowPositional);
   }
   return buildParsedOptions(command, flags);
 }
@@ -229,6 +277,33 @@ function handleBuildSite(opts: ParsedCliOptions, io: CliIo): number {
   return 0;
 }
 
+function reportLeaderboardVerification(
+  res: LeaderboardVerificationResult,
+  asJson: boolean,
+  io: CliIo,
+): number {
+  if (asJson) {
+    io.stdout(JSON.stringify(res, null, 2));
+    return res.ok ? 0 : 1;
+  }
+  if (!res.ok) {
+    io.stderr(`Leaderboard verification FAILED:\n- ${res.errors.join('\n- ')}`);
+    return 1;
+  }
+  const sha = (res.index_sha256 ?? '').slice(0, 12);
+  io.stdout(`PASS: leaderboard verified (${res.total_runs} runs, index_sha256=${sha}).`);
+  return 0;
+}
+
+function handleVerifyLeaderboard(opts: ParsedCliOptions, io: CliIo): number {
+  if (!opts.leaderboardPath) {
+    io.stderr('ERROR: verify-leaderboard requires <path>.');
+    return 2;
+  }
+  const res = verifyLeaderboardPath(opts.leaderboardPath);
+  return reportLeaderboardVerification(res, opts.json, io);
+}
+
 function handleSummary(opts: ParsedCliOptions, io: CliIo): number {
   const index = loadResultsIndex(opts.resultsDir);
   if (opts.json) {
@@ -245,6 +320,7 @@ const COMMAND_HANDLERS: Readonly<Record<string, CommandHandler>> = Object.freeze
   validate: handleValidate,
   ingest: handleIngest,
   'build-site': handleBuildSite,
+  'verify-leaderboard': handleVerifyLeaderboard,
   summary: handleSummary,
   '--version': (_opts, io) => {
     io.stdout(PACKAGE_VERSION);

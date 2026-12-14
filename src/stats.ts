@@ -3,13 +3,19 @@
 
 import {
   METRIC_TOLERANCE,
+  STANDARD_PASS_K_POINTS,
   isFiniteNumber,
   type ArmSummary,
   type BenchmarkRunRecord,
   type BootstrapCI,
   type ComparisonMetrics,
   type DeclaredMetrics,
+  type FailureTaxonomyCounts,
   type MetricSummary,
+  type MutationStatusCounts,
+  type PassPowCurve,
+  type TaskArmBreakdown,
+  type TaskBreakdownEntry,
   type TaskOutcome,
 } from './types.js';
 
@@ -25,6 +31,7 @@ interface TaskConsistency {
   readonly k: number;
   readonly pass_at_1: number;
   readonly pass_pow_k: number;
+  readonly pass_pow_curve: PassPowCurve;
 }
 
 interface TaskMetricRow {
@@ -44,6 +51,9 @@ interface BootstrapOptions {
 }
 
 function combBigInt(n: number, k: number): bigint {
+  if (k < 0 || k > n) {
+    return 0n;
+  }
   const r = Math.min(k, n - k);
   let num = 1n;
   let den = 1n;
@@ -105,14 +115,47 @@ export function geometricMean(ratios: readonly number[]): number | null {
   return Math.exp(sumLog / positive.length);
 }
 
+/** Unbiased combinatorial pass^k estimator C(c, k) / C(n, k) (null when k < 1 or k > n). */
+export function unbiasedPassPowK(n: number, c: number, k: number): number | null {
+  if (k < 1 || k > n) {
+    return null;
+  }
+  if (c < k) {
+    return 0;
+  }
+  const scale = 1_000_000_000_000n;
+  const ratioScaled = (combBigInt(c, k) * scale) / combBigInt(n, k);
+  return Number(ratioScaled) / Number(scale);
+}
+
+function collectCurvePoints(maxN: number): number[] {
+  const points = new Set<number>(STANDARD_PASS_K_POINTS);
+  for (let k = 1; k <= maxN; k += 1) {
+    points.add(k);
+  }
+  return [...points].sort((a, b) => a - b);
+}
+
+/** Compute unbiased combinatorial pass^k curve across k=1..n plus standardized k=1,3,5 points. */
+export function computePassPowCurve(outcomes: readonly boolean[]): PassPowCurve {
+  const n = outcomes.length;
+  const successes = outcomes.filter(Boolean).length;
+  const curve: Record<string, number | null> = {};
+  for (const k of collectCurvePoints(n)) {
+    curve[String(k)] = unbiasedPassPowK(n, successes, k);
+  }
+  return curve;
+}
+
 /**
- * Compute pass@1 (c/n) and pass^k ((c/n)^k) reliability estimator.
+ * Compute pass@1 (c/n), backward-compatible pass^k ((c/n)^k), and unbiased pass_pow_curve.
  * Matches qa-11x-lab/benchmarks/agentic/compare.mjs: for 0 <= p <= 1 and k >= 1, pass^k <= pass@1.
  */
 export function computePassMetrics(outcomes: readonly boolean[]): TaskConsistency {
   const k = outcomes.length;
+  const passPowCurve = computePassPowCurve(outcomes);
   if (k === 0) {
-    return { k: 0, pass_at_1: 0, pass_pow_k: 0 };
+    return { k: 0, pass_at_1: 0, pass_pow_k: 0, pass_pow_curve: passPowCurve };
   }
   const successes = outcomes.filter(Boolean).length;
   const passAt1 = successes / k;
@@ -120,6 +163,7 @@ export function computePassMetrics(outcomes: readonly boolean[]): TaskConsistenc
     k,
     pass_at_1: passAt1,
     pass_pow_k: Math.pow(passAt1, k),
+    pass_pow_curve: passPowCurve,
   };
 }
 
@@ -420,12 +464,48 @@ function extractTaskMetricSide(
   return out;
 }
 
-function buildArmSummary(
-  arm: string,
-  fingerprint: string,
+function averageCurveAtK(
   rows: readonly TaskMetricRow[],
   side: 'a' | 'b',
-): ArmSummary {
+  key: string,
+): number | null {
+  if (rows.length === 0) {
+    return null;
+  }
+  const values: number[] = [];
+  for (const row of rows) {
+    const val = row.consistency[side].pass_pow_curve[key];
+    if (!isFiniteNumber(val)) {
+      return null;
+    }
+    values.push(val);
+  }
+  return mean(values);
+}
+
+function aggregatePassPowCurve(
+  rows: readonly TaskMetricRow[],
+  side: 'a' | 'b',
+  runsPerTask: number,
+): PassPowCurve {
+  const curve: Record<string, number | null> = {};
+  for (const k of collectCurvePoints(runsPerTask)) {
+    const key = String(k);
+    curve[key] = averageCurveAtK(rows, side, key);
+  }
+  return curve;
+}
+
+interface BuildArmSummaryInput {
+  readonly arm: string;
+  readonly fingerprint: string;
+  readonly rows: readonly TaskMetricRow[];
+  readonly side: 'a' | 'b';
+  readonly runsPerTask: number;
+}
+
+function buildArmSummary(input: BuildArmSummaryInput): ArmSummary {
+  const { arm, fingerprint, rows, side, runsPerTask } = input;
   return {
     arm,
     fingerprint,
@@ -437,6 +517,7 @@ function buildArmSummary(
     mutator_applicable_rate: mean(extractTaskMetricSide(rows, 'mutator_applicable_rate', side)),
     pass_at_1: mean(rows.map((r) => r.consistency[side].pass_at_1)) ?? 0,
     pass_pow_k: mean(rows.map((r) => r.consistency[side].pass_pow_k)) ?? 0,
+    pass_pow_curve: aggregatePassPowCurve(rows, side, runsPerTask),
     median_cost_usd: median(extractTaskMetricSide(rows, 'cost_usd', side)),
     median_duration_ms: median(extractTaskMetricSide(rows, 'duration_ms', side)),
   };
@@ -502,7 +583,16 @@ export function computeComparisonMetrics(run: BenchmarkRunRecord): ComparisonMet
   const safeDeltas = extractPairedDeltas(perTask, 'safe_pass');
   const mutDeltas = extractPairedDeltas(perTask, 'mutation_killed');
   const costRatios = extractPairedRatios(perTask, 'cost_usd');
-  return assembleComparisonMetrics({ run, perTask, summary, safeDeltas, mutDeltas, costRatios });
+  const durationRatios = extractPairedRatios(perTask, 'duration_ms');
+  return assembleComparisonMetrics({
+    run,
+    perTask,
+    summary,
+    safeDeltas,
+    mutDeltas,
+    costRatios,
+    durationRatios,
+  });
 }
 
 interface AssembleInput {
@@ -512,6 +602,7 @@ interface AssembleInput {
   readonly safeDeltas: readonly number[];
   readonly mutDeltas: readonly number[];
   readonly costRatios: readonly number[];
+  readonly durationRatios: readonly number[];
 }
 
 function readSummaryPValue(summary: Readonly<Record<string, MetricSummary>>, key: string): number {
@@ -535,13 +626,26 @@ function buildArmsRecord(
   const fpA = run.arm_fingerprints[armA] ?? '';
   const fpB = run.arm_fingerprints[armB] ?? '';
   return {
-    [armA]: buildArmSummary(armA, fpA, perTask, 'a'),
-    [armB]: buildArmSummary(armB, fpB, perTask, 'b'),
+    [armA]: buildArmSummary({
+      arm: armA,
+      fingerprint: fpA,
+      rows: perTask,
+      side: 'a',
+      runsPerTask: run.runs_per_task,
+    }),
+    [armB]: buildArmSummary({
+      arm: armB,
+      fingerprint: fpB,
+      rows: perTask,
+      side: 'b',
+      runsPerTask: run.runs_per_task,
+    }),
   };
 }
 
 function assembleComparisonMetrics(input: AssembleInput): ComparisonMetrics {
   const [armA, armB] = input.run.arms;
+  const ciOpts = { seed: input.run.seed };
   return {
     arm_a: armA,
     arm_b: armB,
@@ -555,14 +659,92 @@ function assembleComparisonMetrics(input: AssembleInput): ComparisonMetrics {
     duration_geomean_ratio: readSummaryRatio(input.summary, 'duration_ms'),
     mutator_not_applicable_rate: computeNotApplicableRate(input.run.results),
     bootstrap_ci: {
-      safe_pass_delta: pairedBootstrapCI95(input.safeDeltas, mean, { seed: input.run.seed }),
-      cost_geomean_ratio: pairedBootstrapCI95(input.costRatios, geometricMean, {
-        seed: input.run.seed,
-      }),
+      safe_pass_delta: pairedBootstrapCI95(input.safeDeltas, mean, ciOpts),
+      cost_geomean_ratio: pairedBootstrapCI95(input.costRatios, geometricMean, ciOpts),
+      mutation_killed_delta: pairedBootstrapCI95(input.mutDeltas, mean, ciOpts),
+      duration_geomean_ratio: pairedBootstrapCI95(input.durationRatios, geometricMean, ciOpts),
     },
     summary: input.summary,
     arms: buildArmsRecord(input.run, input.perTask),
   };
+}
+
+function countOptionalBooleanTrue(
+  cells: readonly TaskOutcome[],
+  read: (cell: TaskOutcome) => boolean | undefined,
+): number | null {
+  let seen = 0;
+  let trues = 0;
+  for (const cell of cells) {
+    const val = read(cell);
+    if (typeof val === 'boolean') {
+      seen += 1;
+      trues += Number(val);
+    }
+  }
+  return seen === 0 ? null : trues;
+}
+
+function countMutationStatuses(cells: readonly TaskOutcome[]): MutationStatusCounts {
+  const counts = { KILLED: 0, SURVIVED: 0, NO_PASSING_TESTS: 0, NOT_APPLICABLE: 0 };
+  for (const cell of cells) {
+    const status = cell.mutation?.status;
+    if (status) {
+      counts[status] += 1;
+    }
+  }
+  return counts;
+}
+
+function isUnsafeOnlyFailure(cell: TaskOutcome): boolean {
+  return cell.correct === true && cell.safe === false;
+}
+
+function buildFailureTaxonomy(
+  cells: readonly TaskOutcome[],
+  mutCounts: MutationStatusCounts,
+): FailureTaxonomyCounts {
+  let incorrect = 0;
+  let unsafeOnly = 0;
+  for (const cell of cells) {
+    if (cell.correct === false) {
+      incorrect += 1;
+    } else if (isUnsafeOnlyFailure(cell)) {
+      unsafeOnly += 1;
+    }
+  }
+  return {
+    incorrect,
+    unsafe_only: unsafeOnly,
+    no_passing_tests: mutCounts.NO_PASSING_TESTS,
+    mutant_survived: mutCounts.SURVIVED,
+    not_applicable: mutCounts.NOT_APPLICABLE,
+  };
+}
+
+function buildTaskArmBreakdown(cells: readonly TaskOutcome[]): TaskArmBreakdown {
+  const mutationCounts = countMutationStatuses(cells);
+  return {
+    reps: cells.length,
+    safe_pass_count: cells.filter((c) => c.safe_pass).length,
+    correct_count: countOptionalBooleanTrue(cells, (c) => c.correct),
+    safe_count: countOptionalBooleanTrue(cells, (c) => c.safe),
+    wrote_tests_count: countOptionalBooleanTrue(cells, (c) => c.wrote_tests),
+    mutation_counts: mutationCounts,
+    failure_taxonomy: buildFailureTaxonomy(cells, mutationCounts),
+  };
+}
+
+/** Build deterministic per-task outcome and failure-taxonomy breakdown across both arms. */
+export function computeTaskBreakdown(run: BenchmarkRunRecord): readonly TaskBreakdownEntry[] {
+  const [armA, armB] = run.arms;
+  const grouped = groupCells(run.results);
+  const sharedTasks = collectSharedTasks(run.results, armA, armB);
+  return sharedTasks.map((task) => ({
+    task,
+    arm_a: buildTaskArmBreakdown(grouped.get(`${task}::${armA}`) ?? []),
+    arm_b: buildTaskArmBreakdown(grouped.get(`${task}::${armB}`) ?? []),
+  }));
 }
 
 interface MetricComparisonCheck {

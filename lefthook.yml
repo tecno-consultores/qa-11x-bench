@@ -7,7 +7,7 @@ pre-commit:
   parallel: false
   commands:
     ts-lint:
-      glob: "{src/**/*.ts,tests/**/*.ts,tests/e2e/**/*.mjs}"
+      glob: "{src/**/*.ts,tests/**/*.ts,tests/e2e/**/*.mjs,tests/lab/**/*.mjs}"
       run: docker compose -f docker-compose.qa.yml run --rm -T -u "$(id -u):$(id -g)" qa-node bash -euo pipefail -c 'pnpm --silent run format:check && pnpm --silent run lint && pnpm --silent run typecheck'
 
     bash-lint:

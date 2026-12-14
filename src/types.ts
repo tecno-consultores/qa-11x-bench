@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)
 
 export type SuiteName = 'core' | 'extended';
-export type RunnerKind = 'claude' | 'codex' | 'gemini' | 'custom';
+export type RunnerKind = 'claude' | 'codex' | 'custom';
 export type MutationStatus = 'KILLED' | 'SURVIVED' | 'NO_PASSING_TESTS' | 'NOT_APPLICABLE';
 export type ExecutionOrder = 'AB' | 'BA';
 export type WarningCode =
@@ -13,10 +13,15 @@ export const SUITE_EXPECTED_TASK_COUNT: Readonly<Record<SuiteName, number>> = Ob
   extended: 12,
 });
 
+export const CANONICAL_RUN_SCHEMA_VERSION = '1.2.0';
+export const SUPPORTED_RUN_SCHEMA_VERSIONS: ReadonlySet<string> = new Set(['1.1.0', '1.2.0']);
+export const STANDARD_PASS_K_POINTS: readonly number[] = Object.freeze([1, 3, 5]);
 export const MIN_RECOMMENDED_RUNS = 5;
 export const MAX_MUTATOR_NA_RATE = 0.2;
 export const METRIC_TOLERANCE = 1e-4;
 export const PACKAGE_VERSION = '0.1.0';
+
+export type PassPowCurve = Readonly<Record<string, number | null>>;
 
 export interface MethodologicalWarning {
   readonly code: WarningCode;
@@ -83,6 +88,7 @@ export interface ArmSummary {
   readonly mutator_applicable_rate: number | null;
   readonly pass_at_1: number;
   readonly pass_pow_k: number;
+  readonly pass_pow_curve: PassPowCurve;
   readonly median_cost_usd: number | null;
   readonly median_duration_ms: number | null;
 }
@@ -102,9 +108,42 @@ export interface ComparisonMetrics {
   readonly bootstrap_ci: {
     readonly safe_pass_delta: BootstrapCI | null;
     readonly cost_geomean_ratio: BootstrapCI | null;
+    readonly mutation_killed_delta: BootstrapCI | null;
+    readonly duration_geomean_ratio: BootstrapCI | null;
   };
   readonly summary: Readonly<Record<string, MetricSummary>>;
   readonly arms: Readonly<Record<string, ArmSummary>>;
+}
+
+export interface MutationStatusCounts {
+  readonly KILLED: number;
+  readonly SURVIVED: number;
+  readonly NO_PASSING_TESTS: number;
+  readonly NOT_APPLICABLE: number;
+}
+
+export interface FailureTaxonomyCounts {
+  readonly incorrect: number;
+  readonly unsafe_only: number;
+  readonly no_passing_tests: number;
+  readonly mutant_survived: number;
+  readonly not_applicable: number;
+}
+
+export interface TaskArmBreakdown {
+  readonly reps: number;
+  readonly safe_pass_count: number;
+  readonly correct_count: number | null;
+  readonly safe_count: number | null;
+  readonly wrote_tests_count: number | null;
+  readonly mutation_counts: MutationStatusCounts;
+  readonly failure_taxonomy: FailureTaxonomyCounts;
+}
+
+export interface TaskBreakdownEntry {
+  readonly task: string;
+  readonly arm_a: TaskArmBreakdown;
+  readonly arm_b: TaskArmBreakdown;
 }
 
 export interface DeclaredMetrics {
@@ -155,6 +194,7 @@ export interface LeaderboardEntry {
   readonly arm_b: string;
   readonly arm_fingerprints: Readonly<Record<string, string>>;
   readonly metrics: ComparisonMetrics;
+  readonly task_breakdown: readonly TaskBreakdownEntry[];
   readonly warnings: readonly MethodologicalWarning[];
   readonly snapshot_path: string;
   readonly entry_sha256: string;
@@ -180,6 +220,13 @@ export interface LeaderboardPayload {
   readonly runs: readonly LeaderboardEntry[];
 }
 
+export interface LeaderboardVerificationResult {
+  readonly ok: boolean;
+  readonly total_runs: number;
+  readonly index_sha256: string | null;
+  readonly errors: readonly string[];
+}
+
 export interface ValidationSuccess {
   readonly ok: true;
   readonly record: BenchmarkRunRecord;
@@ -195,7 +242,7 @@ export interface ValidationFailure {
 export type ValidationResult = ValidationSuccess | ValidationFailure;
 
 const VALID_SUITES: ReadonlySet<string> = new Set<string>(['core', 'extended']);
-const VALID_RUNNERS: ReadonlySet<string> = new Set<string>(['claude', 'codex', 'gemini', 'custom']);
+const VALID_RUNNERS: ReadonlySet<string> = new Set<string>(['claude', 'codex', 'custom']);
 const VALID_MUTATION_STATUSES: ReadonlySet<string> = new Set<string>([
   'KILLED',
   'SURVIVED',
@@ -224,6 +271,10 @@ export function isSuiteName(value: unknown): value is SuiteName {
 
 export function isRunnerKind(value: unknown): value is RunnerKind {
   return typeof value === 'string' && VALID_RUNNERS.has(value);
+}
+
+export function isSupportedSchemaVersion(value: unknown): value is string {
+  return typeof value === 'string' && SUPPORTED_RUN_SCHEMA_VERSIONS.has(value);
 }
 
 export function isMutationStatus(value: unknown): value is MutationStatus {

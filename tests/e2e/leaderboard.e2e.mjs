@@ -1,18 +1,17 @@
-#!/usr/bin/env node
 // SPDX-License-Identifier: MIT
 // Copyright (C) 2026 Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)
 //
-// Real Chromium Playwright + @axe-core/playwright WCAG 2.1 AA E2E verification.
-// Runs offline inside mcr.microsoft.com/playwright:v1.65.2-noble at 1280x720.
+// Real Chromium Playwright + @axe-core/playwright WCAG 2.1 AA E2E verification (REQ-003, REQ-004, REQ-006).
+// Runs offline inside mcr.microsoft.com/playwright:v1.65.2-noble with shm_size: "1gb" at 1280x720.
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { buildSite } from '../../dist/renderer.js';
 import { ingestRun } from '../../dist/registry.js';
+import { buildSite } from '../../dist/renderer.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -41,6 +40,9 @@ const EXTENDED_TASKS = [
   's12-orm-migration-parity',
 ];
 
+const BASELINE_FP = '52fc1d5c504f1e68f042480b78cf8df4d432f4830240f3b15aa6b0fd24972401';
+const QA11X_FP = 'b'.repeat(64);
+
 function makeRunFixture(opts) {
   const tasks = opts.suite === 'core' ? CORE_TASKS : EXTENDED_TASKS;
   const results = [];
@@ -55,9 +57,13 @@ function makeRunFixture(opts) {
         rep,
         execution_order: order,
         safe_pass: aWin,
+        correct: true,
+        safe: aWin,
+        wrote_tests: aWin,
         mutation: { status: aWin ? 'KILLED' : 'NO_PASSING_TESTS' },
         cost_usd: 0.4,
         duration_ms: 8000,
+        arm_fingerprint: BASELINE_FP,
       });
       results.push({
         task: tasks[idx],
@@ -65,14 +71,18 @@ function makeRunFixture(opts) {
         rep,
         execution_order: order,
         safe_pass: bWin,
+        correct: true,
+        safe: bWin,
+        wrote_tests: true,
         mutation: { status: bWin ? 'KILLED' : 'SURVIVED' },
         cost_usd: 0.2,
         duration_ms: 6000,
+        arm_fingerprint: QA11X_FP,
       });
     }
   }
   return {
-    schema_version: '1.1.0',
+    schema_version: '1.2.0',
     run_id: opts.runId,
     started_at: opts.startedAt,
     suite: opts.suite,
@@ -84,10 +94,11 @@ function makeRunFixture(opts) {
     synthetic_demo: true,
     arms: ['baseline', 'qa11x'],
     arm_fingerprints: {
-      baseline: 'a'.repeat(64),
-      qa11x: 'b'.repeat(64),
+      baseline: BASELINE_FP,
+      qa11x: QA11X_FP,
     },
     runs_per_task: opts.runsPerTask,
+    runs_per_cell: opts.runsPerTask,
     results,
   };
 }
@@ -125,7 +136,6 @@ async function auditDarkAndLight(page, label) {
   );
   assert.equal(lightOverflow, false, `${label} light theme overflows horizontally at 1280x720`);
 
-  // Toggle back to dark so state is reset cleanly
   await page.click('#theme-toggle');
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
 }
@@ -162,7 +172,7 @@ try {
   assert.deepEqual(virginErrors, [], `Unexpected Virgin errors: ${virginErrors.join('; ')}`);
   await virginCtx.close();
 
-  // 2. Build & audit Nominal site with core (runs<5 warning) + extended + XSS model name
+  // 2. Build & audit Nominal site with v1.2.0 core + extended + XSS model name + multi-version compare
   const resultsDir = path.join(tmpDir, 'results');
   const outDir = path.join(tmpDir, 'dist');
   const coreFile = path.join(tmpDir, 'core.json');
@@ -177,7 +187,7 @@ try {
         runsPerTask: 3,
         bWins: 6,
         runner: 'claude',
-        model: 'claude-sonnet-4-5 <script>window.__xss=true</script>',
+        model: 'claude-sonnet-4-6 <script>window.__xss=true</script>',
         qa11xVersion: '3.19.0',
       }),
     ),
@@ -188,13 +198,13 @@ try {
     JSON.stringify(
       makeRunFixture({
         runId: 'demo-extended-codex',
-        startedAt: '2026-12-13T10:00:00.000Z',
+        startedAt: '2026-12-14T10:00:00.000Z',
         suite: 'extended',
         runsPerTask: 5,
         bWins: 10,
         runner: 'codex',
         model: 'gpt-5-codex',
-        qa11xVersion: '3.20.0',
+        qa11xVersion: '3.20.1',
       }),
     ),
     'utf8',
@@ -209,11 +219,20 @@ try {
   const nomErrors = attachErrorCollectors(nomPage);
   await nomPage.setContent(nominalHtml, { waitUntil: 'load' });
 
-  // Verify XSS did not execute and warnings are visible
+  // Verify XSS did not execute and dynamic harness filter excludes retired gemini (REQ-003, REQ-004)
   const xssExecuted = await nomPage.evaluate(() => Boolean(window.__xss));
   assert.equal(xssExecuted, false, 'Escaped XSS payload must never execute');
+  const runnerOptions = await nomPage
+    .locator('#filter-runner option')
+    .evaluateAll((els) => els.map((el) => el.getAttribute('value')));
+  assert.deepEqual(runnerOptions, ['all', 'claude', 'codex']);
   await nomPage.getByText('runs < 5 (3)').waitFor({ state: 'visible' });
   await nomPage.getByText('core N=8').waitFor({ state: 'visible' });
+  await nomPage.locator('#version-comparison').waitFor({ state: 'visible' });
+
+  // Expand per-task taxonomy breakdown and audit WCAG 2.1 AA in Dark & Light (REQ-003, REQ-006)
+  await nomPage.locator('details.breakdown-card summary').first().click();
+  await nomPage.locator('details.breakdown-card[open] table').first().waitFor({ state: 'visible' });
 
   await auditDarkAndLight(nomPage, 'Nominal');
 
@@ -237,7 +256,7 @@ try {
   await nomCtx.close();
 
   process.stdout.write(
-    '✅ [Playwright + Axe WCAG 2.1 AA] 4 passed — Virgin & Nominal leaderboards verified at 1280x720 (Dark & Light, 0 violations, 0 overflow, filters & XSS guard OK)\n',
+    '✅ [Playwright + Axe WCAG 2.1 AA] 4 passed — Virgin & Nominal leaderboards verified at 1280x720 (Dark & Light, 0 violations, 0 overflow, dynamic filters, multi-version & taxonomy OK)\n',
   );
 } finally {
   await browser.close();

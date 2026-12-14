@@ -4,16 +4,20 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { loadResultsIndex } from './registry.js';
+import { geometricMean, mean } from './stats.js';
 import {
   PACKAGE_VERSION,
+  isFiniteNumber,
   type ArmSummary,
   type BootstrapCI,
   type LeaderboardEntry,
   type LeaderboardPayload,
   type MethodologicalWarning,
+  type PassPowCurve,
   type ResultsIndex,
+  type TaskBreakdownEntry,
 } from './types.js';
-import { loadResultsIndex } from './registry.js';
 
 const HTML_ESCAPE_MAP: Readonly<Record<string, string>> = Object.freeze({
   '&': '&amp;',
@@ -121,25 +125,43 @@ function renderSafePassCell(entry: LeaderboardEntry): string {
   ].join('\n');
 }
 
-function renderMutationCell(armA: ArmSummary | undefined, armB: ArmSummary | undefined): string {
+function renderMutationCell(
+  armA: ArmSummary | undefined,
+  armB: ArmSummary | undefined,
+  mutCi: BootstrapCI | null,
+): string {
   const rateA = armA ? armA.mutation_killed_rate : null;
   const rateB = armB ? armB.mutation_killed_rate : null;
   const mutPair = `${formatPct(rateA)} → ${formatPct(rateB)}`;
+  const ciText = formatCiPct(mutCi);
   return [
     '<td class="num-col">',
     `  <div class="metric-primary">${escapeHtml(formatPct(rateB))}</div>`,
     `  <div class="metric-sub">${escapeHtml(mutPair)}</div>`,
+    `  <div class="metric-ci">${escapeHtml(ciText)}</div>`,
     '</td>',
   ].join('\n');
+}
+
+function formatCurveSummary(curve: PassPowCurve | undefined): string {
+  if (!curve) {
+    return 'curve n/a';
+  }
+  const k1 = formatPct(curve['1']);
+  const k3 = formatPct(curve['3']);
+  const k5 = formatPct(curve['5']);
+  return `k1/3/5: ${k1} · ${k3} · ${k5}`;
 }
 
 function renderPassCell(armB: ArmSummary | undefined, runsPerTask: number): string {
   const passPow = formatPct(armB ? armB.pass_pow_k : null);
   const passAt1 = formatPct(armB ? armB.pass_at_1 : null);
+  const curveText = formatCurveSummary(armB?.pass_pow_curve);
   return [
     '<td class="num-col">',
     `  <div class="metric-primary">${escapeHtml(passPow)}</div>`,
     `  <div class="metric-sub">pass@1 ${escapeHtml(passAt1)} · k=${runsPerTask}</div>`,
+    `  <div class="metric-ci">${escapeHtml(curveText)}</div>`,
     '</td>',
   ].join('\n');
 }
@@ -147,7 +169,10 @@ function renderPassCell(armB: ArmSummary | undefined, runsPerTask: number): stri
 function renderMutationAndPassCells(entry: LeaderboardEntry): string {
   const armA = entry.metrics.arms[entry.arm_a];
   const armB = entry.metrics.arms[entry.arm_b];
-  return [renderMutationCell(armA, armB), renderPassCell(armB, entry.runs_per_task)].join('\n');
+  const mutCi = entry.metrics.bootstrap_ci.mutation_killed_delta;
+  return [renderMutationCell(armA, armB, mutCi), renderPassCell(armB, entry.runs_per_task)].join(
+    '\n',
+  );
 }
 
 function renderStatsAndCostCells(entry: LeaderboardEntry): string {
@@ -158,6 +183,7 @@ function renderStatsAndCostCells(entry: LeaderboardEntry): string {
       : '<div class="metric-sub">two-sided sign</div>';
   const ratioText = formatRatio(entry.metrics.cost_geomean_ratio);
   const ciText = formatCiRatio(entry.metrics.bootstrap_ci.cost_geomean_ratio);
+  const durText = `dur ${formatRatio(entry.metrics.duration_geomean_ratio)}`;
   return [
     '<td class="num-col">',
     `  <div class="metric-primary">${pVal.toFixed(4)}</div>`,
@@ -166,6 +192,7 @@ function renderStatsAndCostCells(entry: LeaderboardEntry): string {
     '<td class="num-col">',
     `  <div class="metric-primary">${escapeHtml(ratioText)}</div>`,
     `  <div class="metric-ci">${escapeHtml(ciText)}</div>`,
+    `  <div class="metric-ci">${escapeHtml(durText)}</div>`,
     '</td>',
   ].join('\n');
 }
@@ -182,10 +209,15 @@ function renderLeaderboardRow(entry: LeaderboardEntry): string {
   ].join('\n');
 }
 
-function renderFilterBar(payload: LeaderboardPayload): string {
-  const versionOpts = payload.filters.qa11x_versions
-    .map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`)
+function renderSelectOptions(values: readonly string[]): string {
+  return values
+    .map((val) => `<option value="${escapeHtml(val)}">${escapeHtml(val)}</option>`)
     .join('');
+}
+
+function renderFilterBar(payload: LeaderboardPayload): string {
+  const runnerOpts = renderSelectOptions(payload.filters.runners);
+  const versionOpts = renderSelectOptions(payload.filters.qa11x_versions);
   return [
     '<section class="filter-bar" aria-label="Filter benchmark runs">',
     '  <div class="filter-group">',
@@ -200,10 +232,7 @@ function renderFilterBar(payload: LeaderboardPayload): string {
     '    <label for="filter-runner">Harness</label>',
     '    <select id="filter-runner">',
     '      <option value="all">All harnesses</option>',
-    '      <option value="claude">claude</option>',
-    '      <option value="codex">codex</option>',
-    '      <option value="gemini">gemini</option>',
-    '      <option value="custom">custom</option>',
+    `      ${runnerOpts}`,
     '    </select>',
     '  </div>',
     '  <div class="filter-group">',
@@ -221,6 +250,172 @@ function renderFilterBar(payload: LeaderboardPayload): string {
   ].join('\n');
 }
 
+interface VersionComparisonRow {
+  readonly version: string;
+  readonly runCount: number;
+  readonly suites: string;
+  readonly meanDeltaSafePass: number;
+  readonly meanMutationKilled: number | null;
+  readonly meanPassPowK: number;
+  readonly costGeomean: number | null;
+  readonly durationGeomean: number | null;
+}
+
+function collectFiniteNumbers(values: readonly (number | null | undefined)[]): number[] {
+  return values.filter(isFiniteNumber);
+}
+
+function summarizeVersionRuns(
+  version: string,
+  entries: readonly LeaderboardEntry[],
+): VersionComparisonRow {
+  const suites = [...new Set(entries.map((e) => e.suite))]
+    .sort((a, b) => a.localeCompare(b))
+    .join(', ');
+  const mutRates = collectFiniteNumbers(
+    entries.map((e) => e.metrics.arms[e.arm_b]?.mutation_killed_rate),
+  );
+  const passKValues = collectFiniteNumbers(entries.map((e) => e.metrics.arms[e.arm_b]?.pass_pow_k));
+  const costValues = collectFiniteNumbers(entries.map((e) => e.metrics.cost_geomean_ratio));
+  const durValues = collectFiniteNumbers(entries.map((e) => e.metrics.duration_geomean_ratio));
+  return {
+    version,
+    runCount: entries.length,
+    suites,
+    meanDeltaSafePass: mean(entries.map((e) => e.metrics.delta_safe_pass)) ?? 0,
+    meanMutationKilled: mean(mutRates),
+    meanPassPowK: mean(passKValues) ?? 0,
+    costGeomean: geometricMean(costValues),
+    durationGeomean: geometricMean(durValues),
+  };
+}
+
+function buildVersionComparisons(
+  runs: readonly LeaderboardEntry[],
+): readonly VersionComparisonRow[] {
+  const grouped = new Map<string, LeaderboardEntry[]>();
+  for (const run of runs) {
+    const bucket = grouped.get(run.qa11x_version) ?? [];
+    bucket.push(run);
+    grouped.set(run.qa11x_version, bucket);
+  }
+  return [...grouped.keys()]
+    .sort((a, b) => a.localeCompare(b))
+    .map((version) => summarizeVersionRuns(version, grouped.get(version) ?? []));
+}
+
+function renderVersionComparisonRow(row: VersionComparisonRow): string {
+  const tone = formatDeltaTone(row.meanDeltaSafePass);
+  return [
+    `<tr data-compare-version="${escapeHtml(row.version)}">`,
+    `  <td><span class="mono run-title">qa-11x ${escapeHtml(row.version)}</span><div class="run-meta">${escapeHtml(row.suites)}</div></td>`,
+    `  <td class="num-col">${row.runCount}</td>`,
+    `  <td class="num-col"><span class="metric-primary ${tone.cls}"><span aria-hidden="true">${tone.icon}</span> ${escapeHtml(formatSignedPct(row.meanDeltaSafePass))}</span></td>`,
+    `  <td class="num-col">${escapeHtml(formatPct(row.meanMutationKilled))}</td>`,
+    `  <td class="num-col">${escapeHtml(formatPct(row.meanPassPowK))}</td>`,
+    `  <td class="num-col">${escapeHtml(formatRatio(row.costGeomean))}</td>`,
+    `  <td class="num-col">${escapeHtml(formatRatio(row.durationGeomean))}</td>`,
+    '</tr>',
+  ].join('\n');
+}
+
+function renderVersionComparisonSection(payload: LeaderboardPayload): string {
+  if (payload.filters.qa11x_versions.length < 2) {
+    return '';
+  }
+  const rows = buildVersionComparisons(payload.runs).map(renderVersionComparisonRow).join('\n');
+  return [
+    '<section id="version-comparison" class="table-card section-spacer" aria-labelledby="version-compare-title">',
+    '  <div class="section-header">',
+    '    <h2 id="version-compare-title" class="section-heading">QA-11X Multi-Version Comparison</h2>',
+    '    <p class="section-subtitle">Aggregated delta safe_pass, mutation kill rate, pass^k, and B/A ratios grouped by archived qa11x_version.</p>',
+    '  </div>',
+    '  <div class="table-scroll" tabindex="0">',
+    '    <table class="leaderboard-table">',
+    '      <thead>',
+    '        <tr>',
+    '          <th scope="col">QA-11X Version</th>',
+    '          <th scope="col" class="num-col">Runs</th>',
+    '          <th scope="col" class="num-col">Mean Δ safe_pass</th>',
+    '          <th scope="col" class="num-col">Mean mutation_killed</th>',
+    '          <th scope="col" class="num-col">Mean pass^k</th>',
+    '          <th scope="col" class="num-col">Cost Ratio</th>',
+    '          <th scope="col" class="num-col">Duration Ratio</th>',
+    '        </tr>',
+    '      </thead>',
+    '      <tbody>',
+    rows,
+    '      </tbody>',
+    '    </table>',
+    '  </div>',
+    '</section>',
+  ].join('\n');
+}
+
+function formatOptionalCount(count: number | null, total: number): string {
+  return count === null ? 'n/a' : `${count}/${total}`;
+}
+
+function renderTaskBreakdownRow(item: TaskBreakdownEntry): string {
+  const a = item.arm_a;
+  const b = item.arm_b;
+  const mb = b.mutation_counts;
+  const fb = b.failure_taxonomy;
+  const safePair = `${a.safe_pass_count}/${a.reps} → ${b.safe_pass_count}/${b.reps}`;
+  const flagsB = `${formatOptionalCount(b.correct_count, b.reps)} / ${formatOptionalCount(b.safe_count, b.reps)} / ${formatOptionalCount(b.wrote_tests_count, b.reps)}`;
+  const mutB = `${mb.KILLED} / ${mb.SURVIVED} / ${mb.NO_PASSING_TESTS} / ${mb.NOT_APPLICABLE}`;
+  const failB = `${fb.incorrect} / ${fb.unsafe_only} / ${fb.no_passing_tests} / ${fb.mutant_survived}`;
+  return [
+    '<tr>',
+    `  <td class="mono">${escapeHtml(item.task)}</td>`,
+    `  <td class="num-col">${escapeHtml(safePair)}</td>`,
+    `  <td class="num-col">${escapeHtml(flagsB)}</td>`,
+    `  <td class="num-col">${escapeHtml(mutB)}</td>`,
+    `  <td class="num-col">${escapeHtml(failB)}</td>`,
+    '</tr>',
+  ].join('\n');
+}
+
+function renderRunBreakdownCard(entry: LeaderboardEntry): string {
+  const rows = entry.task_breakdown.map(renderTaskBreakdownRow).join('\n');
+  const label = `${entry.run_id} · ${entry.model} (${entry.runner}, qa-11x ${entry.qa11x_version}, ${entry.task_breakdown.length} tasks)`;
+  return [
+    `<details class="breakdown-card" data-breakdown-run="${escapeHtml(entry.run_id)}">`,
+    `  <summary class="breakdown-summary">${escapeHtml(label)}</summary>`,
+    '  <div class="table-scroll" tabindex="0">',
+    '    <table class="leaderboard-table">',
+    '      <thead>',
+    '        <tr>',
+    '          <th scope="col">Task</th>',
+    '          <th scope="col" class="num-col">safe_pass (A → B)</th>',
+    '          <th scope="col" class="num-col">correct / safe / tests (B)</th>',
+    '          <th scope="col" class="num-col">Mutation B (K/S/NPT/NA)</th>',
+    '          <th scope="col" class="num-col">Failures B (inc/uns/npt/surv)</th>',
+    '        </tr>',
+    '      </thead>',
+    '      <tbody>',
+    rows,
+    '      </tbody>',
+    '    </table>',
+    '  </div>',
+    '</details>',
+  ].join('\n');
+}
+
+function renderTaskBreakdownSection(payload: LeaderboardPayload): string {
+  const withBreakdown = payload.runs.filter((entry) => entry.task_breakdown.length > 0);
+  if (withBreakdown.length === 0) {
+    return '';
+  }
+  const cards = withBreakdown.map(renderRunBreakdownCard).join('\n');
+  return [
+    '<section id="task-breakdown" class="section-spacer" aria-labelledby="task-breakdown-title">',
+    '  <h2 id="task-breakdown-title" class="section-heading">Per-Task Outcome &amp; Failure Taxonomy</h2>',
+    cards,
+    '</section>',
+  ].join('\n');
+}
+
 function renderVirginState(): string {
   return [
     '<section class="empty-state" aria-labelledby="empty-title">',
@@ -235,8 +430,9 @@ function renderVirginState(): string {
     '# 2. Audit and ingest the completed run directory offline in Rule Zero Docker',
     './scripts/bench.sh ingest --run-dir ../qa-11x-lab/benchmarks/agentic/runs/&lt;stamp&gt;',
     '',
-    '# 3. Rebuild this static WCAG 2.1 AA leaderboard',
-    './scripts/bench.sh build-site</code></pre>',
+    '# 3. Rebuild and verify this static WCAG 2.1 AA leaderboard',
+    './scripts/bench.sh build-site',
+    './scripts/bench.sh verify-leaderboard dist/leaderboard.json</code></pre>',
     '  </div>',
     '</section>',
   ].join('\n');
@@ -247,7 +443,7 @@ function renderNominalTable(payload: LeaderboardPayload): string {
   return [
     renderFilterBar(payload),
     '<section class="table-card" aria-label="Verified benchmark leaderboard">',
-    '  <div class="table-scroll">',
+    '  <div class="table-scroll" tabindex="0">',
     '    <table class="leaderboard-table">',
     '      <thead>',
     '        <tr>',
@@ -269,7 +465,11 @@ function renderNominalTable(payload: LeaderboardPayload): string {
     '    <p>No archived benchmark runs match the active filters.</p>',
     '  </div>',
     '</section>',
-  ].join('\n');
+    renderVersionComparisonSection(payload),
+    renderTaskBreakdownSection(payload),
+  ]
+    .filter((block) => block.length > 0)
+    .join('\n');
 }
 
 function buildStylesheet(): string {
@@ -456,7 +656,7 @@ select, button {
   cursor: pointer;
 }
 button:hover, select:hover { background: var(--btn-hover); }
-button:focus-visible, select:focus-visible, a:focus-visible {
+button:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -471,9 +671,44 @@ button:focus-visible, select:focus-visible, a:focus-visible {
   border-radius: var(--radius-md);
   overflow: hidden;
 }
+.section-spacer { margin-top: 24px; }
+.section-header {
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.section-heading {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.section-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.breakdown-card {
+  margin-top: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.breakdown-summary {
+  padding: 12px 16px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  cursor: pointer;
+}
 .table-scroll {
   overflow-x: auto;
   max-width: 100%;
+}
+.table-scroll:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
 }
 .leaderboard-table {
   width: 100%;
@@ -485,12 +720,12 @@ button:focus-visible, select:focus-visible, a:focus-visible {
   color: var(--text-secondary);
   font-weight: 600;
   text-align: left;
-  padding: 12px 14px;
+  padding: 12px 10px;
   border-bottom: 1px solid var(--border-strong);
   white-space: nowrap;
 }
 .leaderboard-table td {
-  padding: 14px;
+  padding: 12px 10px;
   border-bottom: 1px solid var(--border-subtle);
   vertical-align: top;
 }

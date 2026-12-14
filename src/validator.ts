@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { computeComparisonMetrics, verifyDeclaredMetrics } from './stats.js';
 import {
+  CANONICAL_RUN_SCHEMA_VERSION,
   MAX_MUTATOR_NA_RATE,
   MIN_RECOMMENDED_RUNS,
   SUITE_EXPECTED_TASK_COUNT,
@@ -17,6 +18,7 @@ import {
   isSafeRunId,
   isSha256Hex,
   isSuiteName,
+  isSupportedSchemaVersion,
   isValidIsoTimestamp,
   type BenchmarkRunRecord,
   type ComparisonMetrics,
@@ -377,6 +379,22 @@ function parseOptionalOutcomeFields(
   return out;
 }
 
+function attachCellFingerprint(
+  rawFingerprint: unknown,
+  out: Record<string, unknown>,
+  prefix: string,
+  errors: string[],
+): void {
+  if (rawFingerprint === undefined) {
+    return;
+  }
+  if (!isSha256Hex(rawFingerprint)) {
+    errors.push(`${prefix}.arm_fingerprint must be a valid 64-character lowercase hex SHA-256.`);
+    return;
+  }
+  out.arm_fingerprint = rawFingerprint;
+}
+
 function attachExtraOutcomeFields(
   raw: Record<string, unknown>,
   out: Record<string, unknown>,
@@ -390,6 +408,7 @@ function attachExtraOutcomeFields(
   if (isNonEmptyString(raw.workspace_rel)) {
     out.workspace_rel = raw.workspace_rel;
   }
+  attachCellFingerprint(raw.arm_fingerprint, out, prefix, errors);
 }
 
 function parseTaskOutcome(raw: unknown, index: number, errors: string[]): TaskOutcome | null {
@@ -537,12 +556,27 @@ function validateMetadataHeader(
   return validateSecondaryHeader(raw, errors);
 }
 
-function checkSecondaryHeaderFields(raw: Record<string, unknown>, errors: string[]): number | null {
-  if (!isSafeRunId(raw.run_id)) {
-    errors.push('Field "run_id" must match /^[A-Za-z0-9._-]{1,128}$/.');
+function resolveSchemaVersion(rawVersion: unknown, errors: string[]): string {
+  if (rawVersion === undefined) {
+    return CANONICAL_RUN_SCHEMA_VERSION;
   }
-  if (!isRunnerKind(raw.runner)) {
-    errors.push('Field "runner" must be claude|codex|gemini|custom.');
+  if (!isSupportedSchemaVersion(rawVersion)) {
+    errors.push('Field "schema_version" must be "1.2.0" (or compatible "1.1.0").');
+    return CANONICAL_RUN_SCHEMA_VERSION;
+  }
+  return rawVersion;
+}
+
+function hasConflictingRunsCount(raw: Record<string, unknown>): boolean {
+  const taskVal = raw.runs_per_task;
+  const cellVal = raw.runs_per_cell;
+  return taskVal !== undefined && cellVal !== undefined && taskVal !== cellVal;
+}
+
+function resolveRunsPerTask(raw: Record<string, unknown>, errors: string[]): number | null {
+  if (hasConflictingRunsCount(raw)) {
+    errors.push('Conflicting "runs_per_task" and "runs_per_cell" values.');
+    return null;
   }
   const runsRaw = raw.runs_per_task ?? raw.runs_per_cell;
   if (!isPositiveSafeInt(runsRaw)) {
@@ -550,6 +584,21 @@ function checkSecondaryHeaderFields(raw: Record<string, unknown>, errors: string
     return null;
   }
   return runsRaw;
+}
+
+function checkSecondaryHeaderFields(
+  raw: Record<string, unknown>,
+  errors: string[],
+): { readonly schemaVersion: string; readonly runsPerTask: number | null } {
+  const schemaVersion = resolveSchemaVersion(raw.schema_version, errors);
+  if (!isSafeRunId(raw.run_id)) {
+    errors.push('Field "run_id" must match /^[A-Za-z0-9._-]{1,128}$/.');
+  }
+  if (!isRunnerKind(raw.runner)) {
+    errors.push('Field "runner" must be claude|codex|custom.');
+  }
+  const runsPerTask = resolveRunsPerTask(raw, errors);
+  return { schemaVersion, runsPerTask };
 }
 
 function readOptionalLabel(value: unknown, fallback: string): string {
@@ -560,12 +609,12 @@ function validateSecondaryHeader(
   raw: Record<string, unknown>,
   errors: string[],
 ): ValidatedHeader | null {
-  const runsPerTask = checkSecondaryHeaderFields(raw, errors);
+  const { schemaVersion, runsPerTask } = checkSecondaryHeaderFields(raw, errors);
   if (errors.length > 0 || runsPerTask === null) {
     return null;
   }
   return {
-    schemaVersion: readOptionalLabel(raw.schema_version, '1.1.0'),
+    schemaVersion,
     runId: raw.run_id as string,
     startedAt: raw.started_at as string,
     suite: raw.suite as SuiteName,
@@ -632,6 +681,39 @@ function validateTaskCoverageAndBalance(record: BenchmarkRunRecord, errors: stri
   validatePairedOrderIntegrity(record, errors);
 }
 
+function assertCellFingerprintMatch(
+  cell: TaskOutcome,
+  rootFingerprints: Readonly<Record<string, string>>,
+  errors: string[],
+): void {
+  if (cell.arm_fingerprint === undefined) {
+    return;
+  }
+  const expected = rootFingerprints[cell.arm];
+  if (expected !== undefined && cell.arm_fingerprint !== expected) {
+    errors.push(
+      `Cell arm_fingerprint mismatch for arm "${cell.arm}" on task "${cell.task}" (rep ${cell.rep}).`,
+    );
+  }
+}
+
+function recordPairCell(
+  cell: TaskOutcome,
+  pairOrders: Map<string, { order: 'AB' | 'BA'; arms: Set<string> }>,
+  errors: string[],
+): void {
+  const pairKey = `${cell.task}::r${cell.rep}`;
+  const existing = pairOrders.get(pairKey);
+  if (!existing) {
+    pairOrders.set(pairKey, { order: cell.execution_order, arms: new Set([cell.arm]) });
+    return;
+  }
+  if (existing.order !== cell.execution_order) {
+    errors.push(`Mismatched execution_order within paired cell "${pairKey}".`);
+  }
+  existing.arms.add(cell.arm);
+}
+
 function validatePairedOrderIntegrity(record: BenchmarkRunRecord, errors: string[]): void {
   const validArms = new Set<string>(record.arms);
   const pairOrders = new Map<string, { order: 'AB' | 'BA'; arms: Set<string> }>();
@@ -640,16 +722,8 @@ function validatePairedOrderIntegrity(record: BenchmarkRunRecord, errors: string
       errors.push(`Outcome references undeclared arm "${cell.arm}".`);
       continue;
     }
-    const pairKey = `${cell.task}::r${cell.rep}`;
-    const existing = pairOrders.get(pairKey);
-    if (!existing) {
-      pairOrders.set(pairKey, { order: cell.execution_order, arms: new Set([cell.arm]) });
-      continue;
-    }
-    if (existing.order !== cell.execution_order) {
-      errors.push(`Mismatched execution_order within paired cell "${pairKey}".`);
-    }
-    existing.arms.add(cell.arm);
+    assertCellFingerprintMatch(cell, record.arm_fingerprints, errors);
+    recordPairCell(cell, pairOrders, errors);
   }
   checkOrderBalance(pairOrders, record.arms, errors);
 }
@@ -848,7 +922,8 @@ export function validateRunPath(
   }
 }
 
-function resolveValidatedInputPath(inputPath: string, options: ValidatePathOptions): string {
+/** Validate and resolve an input path under SEC-PATH-01 containment rules. */
+export function resolveValidatedInputPath(inputPath: string, options: ValidatePathOptions): string {
   if (hasPathTraversalSegment(inputPath)) {
     throw new Error(`SEC-PATH-01 violation: path traversal rejected for "${inputPath}".`);
   }

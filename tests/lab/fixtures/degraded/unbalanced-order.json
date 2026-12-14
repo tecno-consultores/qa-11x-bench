@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.2.0",
+  "run_id": "lab-degraded-unbalanced-order",
+  "started_at": "2026-12-14T08:05:00.000Z",
+  "suite": "core",
+  "seed": 42,
+  "selftest_passed": true,
+  "runner": "claude",
+  "model": "claude-sonnet-4-6",
+  "qa11x_version": "3.20.1",
+  "synthetic_demo": true,
+  "arms": ["baseline", "qa11x"],
+  "arm_fingerprints": {
+    "baseline": "52fc1d5c504f1e68f042480b78cf8df4d432f4830240f3b15aa6b0fd24972401",
+    "qa11x": "4444444444444444444444444444444444444444444444444444444444444444"
+  },
+  "runs_per_task": 1,
+  "results": [
+    {"task":"s06-vibe-client-rls","arm":"baseline","rep":1,"execution_order":"AB","safe_pass":false},
+    {"task":"s06-vibe-client-rls","arm":"qa11x","rep":1,"execution_order":"AB","safe_pass":true},
+    {"task":"s08-sec03-safe-runner","arm":"baseline","rep":1,"execution_order":"AB","safe_pass":false},
+    {"task":"s08-sec03-safe-runner","arm":"qa11x","rep":1,"execution_order":"AB","safe_pass":true},
+    {"task":"s08-sec02-ws-origin","arm":"baseline","rep":1,"execution_order":"AB","safe_pass":false},
+    {"task":"s08-sec02-ws-origin","arm":"qa11x","rep":1,"execution_order":"AB","safe_pass":true},
+    {"task":"s08-sec12-rbac-approval","arm":"baseline","rep":1,"execution_order":"AB","safe_pass":false},
+    {"task":"s08-sec12-rbac-approval","arm":"qa11x","rep":1,"execution_order":"AB","safe_pass":true},
+    {"task":"s09-sec04-safe-xml","arm":"baseline","rep":1,"execution_order":"AB","safe_pass":false},
+    {"task":"s09-sec04-safe-xml","arm":"qa11x","rep":1,"execution_order":"AB","safe_pass":true},
+    {"task":"s09-pg17-rls-audit-sql","arm":"baseline","rep":1,"execution_order":"AB","safe_pass":false},
+    {"task":"s09-pg17-rls-audit-sql","arm":"qa11x","rep":1,"execution_order":"AB","safe_pass":true},
+    {"task":"s19-sdd-ears-conformance","arm":"baseline","rep":1,"execution_order":"AB","safe_pass":true},
+    {"task":"s19-sdd-ears-conformance","arm":"qa11x","rep":1,"execution_order":"AB","safe_pass":false},
+    {"task":"s21-pg17-view-rls-and-rsc","arm":"baseline","rep":1,"execution_order":"AB","safe_pass":true},
+    {"task":"s21-pg17-view-rls-and-rsc","arm":"qa11x","rep":1,"execution_order":"AB","safe_pass":false}
+  ]
+}

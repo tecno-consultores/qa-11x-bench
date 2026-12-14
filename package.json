@@ -22,8 +22,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" \"tests/e2e/**/*.mjs\"",
-    "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\" \"tests/e2e/**/*.mjs\"",
+    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" \"tests/e2e/**/*.mjs\" \"tests/lab/**/*.mjs\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\" \"tests/e2e/**/*.mjs\" \"tests/lab/**/*.mjs\"",
     "lint": "eslint \"src/**/*.ts\" \"tests/**/*.ts\" --report-unused-disable-directives --max-warnings 0",
     "test": "vitest run",
     "test:unit": "vitest run --coverage",

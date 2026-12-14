@@ -3,13 +3,30 @@
 
 # Registro de Cambios (Changelog)
 
+> 🌐 **Idioma:** [🇺🇸 English (Canonical)](CHANGELOG.md) · **Español (Espejo 1:1)**
+
 Todos los cambios notables de `qa-11x-bench` se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) y [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
 ### Añadido
+- **Especificación EARS Aprobada y Arquitectura Enterprise (Hito 1 `v0.2.0` + Hito 2 `v0.3.0`):** Publicada [`docs/specs/features/v020-lab-interop-and-enterprise.spec.md`](docs/specs/features/v020-lab-interop-and-enterprise.spec.md) (`SPEC-BENCH-V020-V030`) y el modelo formal FINOS CALM `1.2` en [`architecture/qa-11x-bench.calm.json`](architecture/qa-11x-bench.calm.json).
+- **Curva Combinatoria Insesgada `pass^k` (`src/stats.ts`):** Añadidos `unbiasedPassPowK` (`C(c, k) / C(n, k)`) y `computePassPowCurve` expuestos como `pass_pow_curve` en `ArmSummary` (cubriendo `k = 1..n` más `k = 1, 3, 5` estandarizados, devolviendo `null` si `k > n` sin extrapolar) preservando `pass_pow_k` y `pass_at_1` retrocompatibles.
+- **IC 95% Bootstrap Pareados Deterministas para 4 Métricas (`src/stats.ts`):** Ampliado `ComparisonMetrics.bootstrap_ci` (`resamples: 1000`, LCG determinista) para cubrir `mutation_killed_delta` y `duration_geomean_ratio` junto con `safe_pass_delta` y `cost_geomean_ratio`.
+- **Desglose por Tarea y Taxonomía de Fallos (`src/stats.ts`, `src/registry.ts`, `src/renderer.ts`):** Añadido `task_breakdown[]` aditivo (`correct`, `safe`, `wrote_tests`, conteos `mutation.status` y taxonomía `incorrect`/`unsafe_only`/`no_passing_tests`/`mutant_survived`/`not_applicable`) en `LeaderboardEntry` y `dist/leaderboard.json` (`schema_version: "1.0.0"`, sellado dentro de `entry_sha256` e `index_sha256`), más paneles accesibles `<details>` en `dist/index.html`.
+- **Comparación Multi-Versión `qa11x_version` y Filtros Dinámicos de Harness (`src/renderer.ts`):** Sustituidas las opciones fijas de harness por `<option>` generados dinámicamente desde `payload.filters.runners` (eliminando `'gemini'` retirado) y añadida la tabla accesible `#version-comparison` comparando versiones archivadas de `qa11x_version`.
+- **Subcomando Offline de Integridad (`src/registry.ts`, `src/cli.ts`, `scripts/bench.sh`):** Añadido `verify-leaderboard <path> [--json]` (y `--file <path>`) validando esquema `"1.0.0"`, `total_runs`, `filters`, enums de runner/suite, digests `entry_sha256` de 64-hex, claves JSON duplicadas, `SEC-PATH-01` e integridad canónica `index_sha256` en modo offline.
+- **Laboratorio Offline Embebido (`tests/lab/`, `Makefile`):** Añadidos fixtures trimodales (`virgin`, `nominal` `v1.2.0`, `degraded`), `6` mutantes adversarios (usando `*.badjson` para claves duplicadas intencionales), `tests/lab/verify-lab.mjs` cableado a `make qa-lab` (`< 60s`, `$0` offline, Zero-Footprint) y `tests/lab/leaderboard.e2e.mjs` separado en `make qa-lab-e2e` (Playwright + Axe WCAG 2.1 AA Oscuro/Claro con `shm_size: "1gb"`).
 - Documentos bilingües de gobernanza comunitaria ([`CONTRIBUTING.md`](CONTRIBUTING.md) / [`CONTRIBUTING.es.md`](CONTRIBUTING.es.md) y [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) / [`CODE_OF_CONDUCT.es.md`](CODE_OF_CONDUCT.es.md)).
+
+### Cambiado
+- **Interoperabilidad `R4` `qa-11x-lab` `results.json` `v1.2.0` (`src/validator.ts`, `src/types.ts`):** Alineada la validación canónicamente a `"1.2.0"` (manteniendo lectura compatible con `"1.1.0"` solo si cumple todas las invariantes `"1.2.0"`), congelado `RunnerKind` a `claude | codex | custom` (retirando `'gemini'` fantasma), añadida detección de conflicto entre `runs_per_task` y `runs_per_cell`, y verificada la paridad de `arm_fingerprint` de 64-hex por celda frente a `arm_fingerprints` en raíz.
+- **Actualización de Gobernanza Enterprise:** Actualizado `.qa-11x.json` a `tier: "enterprise"` (`"ROADMAP.md": "enabled"`, `"architecture/qa-11x-bench.calm.json": "enabled"`, `roadmapPolicy: "living"`), corregidos los `2` enlaces obsoletos `github.com/sinfallas/qa-11x-*` hacia `github.com/tecno-consultores/*`, sincronizada la tabla unificada de `10` repositorios en `README.{md,es.md}` y graduados los Hitos 1 (`v0.2.0`) y 2 (`v0.3.0`) fuera de `ROADMAP.{md,es.md}`.
+
+### Seguridad
+- **Aislamiento de Contenedores Regla Cero (`docker-compose.qa.yml`):** Reemplazado `ipc: host` por `shm_size: "1gb"` en el servicio Playwright `qa-e2e`, manteniendo `0` montajes `/var/run/docker.sock` y modo `100755` en `scripts/bench.sh` (`QA-GIT-MODE-01`).
+- **Redacción `SEC-06` Ampliada (`src/registry.ts`):** Extendido `sanitizeString` con patrones de tiempo lineal para redactar tokens AWS (`AKIA`/`ASIA`), OAuth GCP (`ya29.`), llaves privadas SSH/PEM, npm (`npm_`), Slack (`xox[baprs]-`) y GitLab (`glpat-`/`gldt-`/`glrt-`) además de tokens Bearer/API/JWT y rutas de directorio de usuario del SO.
 
 ## [0.1.0] - 2026-12-13
 

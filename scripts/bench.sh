@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)
 #
 # Rule Zero CLI wrapper for qa-11x-bench.
-# Executes validate, ingest, build-site, and summary offline inside pinned non-root Docker.
+# Executes validate, ingest, build-site, verify-leaderboard, and summary offline inside pinned non-root Docker.
 # Provides strictly opt-in run-lab-ab delegation to ../qa-11x-lab/benchmarks/agentic/run.mjs.
 
 set -euo pipefail
@@ -26,16 +26,18 @@ show_help() {
 Usage: ./scripts/bench.sh <command> [options]
 
 Offline Rule Zero Docker commands (--network none, non-root):
-  validate   [--run <path> | --results-dir <dir>] [--json]
-             Validate archived runs in results/ or a single run file/directory.
-  ingest     --run-dir <path> [--results-dir <dir>] [--json]
-             Audit and ingest a benchmark run into results/index.json.
-  build-site [--results-dir <dir>] [--out-dir <dir>] [--json]
-             Generate dist/index.html (WCAG 2.1 AA) and dist/leaderboard.json.
-  summary    [--results-dir <dir>] [--markdown | --json]
-             Print summary metrics for archived benchmark runs.
-  --version  Print package version.
-  --help     Show this help message.
+  validate           [--run <path> | --results-dir <dir>] [--json]
+                     Validate archived runs in results/ or a single run file/directory.
+  ingest             --run-dir <path> [--results-dir <dir>] [--json]
+                     Audit and ingest a benchmark run into results/index.json.
+  build-site         [--results-dir <dir>] [--out-dir <dir>] [--json]
+                     Generate dist/index.html (WCAG 2.1 AA) and dist/leaderboard.json.
+  verify-leaderboard <path> [--json]
+                     Validate dist/leaderboard.json schema 1.0.0 and index_sha256 offline.
+  summary            [--results-dir <dir>] [--markdown | --json]
+                     Print summary metrics for archived benchmark runs.
+  --version          Print package version.
+  --help             Show this help message.
 
 Strictly Opt-In Live Runner Delegation (never invoked by make qa-all):
   run-lab-ab [--execute] [run.mjs flags...]
@@ -60,7 +62,8 @@ resolve_abs_path() {
 }
 
 run_in_node_container() {
-  if [ ! -f "${REPO_ROOT}/dist/cli.js" ]; then
+  local cli_path="${BENCH_CLI_PATH:-${REPO_ROOT}/dist/cli.js}"
+  if [ ! -f "${cli_path}" ]; then
     echo "ERROR: Compiled CLI missing at dist/cli.js. Run 'make build' first." >&2
     exit 1
   fi
@@ -69,18 +72,41 @@ run_in_node_container() {
     exit 1
   fi
 
+  local cmd_name="${1:-}"
   local -a extra_mounts=()
   local -a forwarded=()
   local mount_index=0
   local arg=""
+  local arg_idx=0
   local next_is_path=0
+  local seen_positional=0
+  local pending_path=""
 
   for arg in "$@"; do
+    arg_idx=$((arg_idx + 1))
+    pending_path=""
     if [ "${next_is_path}" -eq 1 ]; then
       next_is_path=0
+      pending_path="${arg}"
+    elif [ "${cmd_name}" = "verify-leaderboard" ] && [ "${arg_idx}" -gt 1 ] && [ "${seen_positional}" -eq 0 ] && [[ "${arg}" != -* ]]; then
+      seen_positional=1
+      pending_path="${arg}"
+    else
+      case "${arg}" in
+        --run-dir | --run | --file)
+          forwarded+=("${arg}")
+          next_is_path=1
+          ;;
+        *)
+          forwarded+=("${arg}")
+          ;;
+      esac
+    fi
+
+    if [ -n "${pending_path}" ]; then
       local abs_target=""
-      if ! abs_target="$(resolve_abs_path "${arg}")"; then
-        echo "ERROR: Input path does not exist: ${arg}" >&2
+      if ! abs_target="$(resolve_abs_path "${pending_path}")"; then
+        echo "ERROR: Input path does not exist: ${pending_path}" >&2
         exit 1
       fi
       case "${abs_target}" in
@@ -97,22 +123,11 @@ run_in_node_container() {
           forwarded+=("${container_mount}")
           ;;
       esac
-      continue
     fi
-
-    case "${arg}" in
-      --run-dir | --run)
-        forwarded+=("${arg}")
-        next_is_path=1
-        ;;
-      *)
-        forwarded+=("${arg}")
-        ;;
-    esac
   done
 
   if [ "${next_is_path}" -eq 1 ]; then
-    echo "ERROR: Missing path value after --run-dir/--run." >&2
+    echo "ERROR: Missing path value after --run-dir/--run/--file." >&2
     exit 1
   fi
 
@@ -194,7 +209,7 @@ main() {
     -h | --help | help)
       show_help
       ;;
-    validate | ingest | build-site | summary | --version | -v)
+    validate | ingest | build-site | verify-leaderboard | summary | --version | -v)
       run_in_node_container "${cmd}" "$@"
       ;;
     run-lab-ab)

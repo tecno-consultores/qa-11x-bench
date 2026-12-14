@@ -33,10 +33,12 @@ export const ALL_TASK_IDS: readonly string[] = Object.freeze([
   ...EXTENDED_ONLY_TASK_IDS,
 ]);
 
-export const BASELINE_FP = 'a'.repeat(64);
+// Matches sha256("baseline:v1") emitted by qa-11x-lab/benchmarks/agentic/isolation.mjs
+export const BASELINE_FP = '52fc1d5c504f1e68f042480b78cf8df4d432f4830240f3b15aa6b0fd24972401';
 export const QA11X_FP = 'b'.repeat(64);
 
 export interface SyntheticRunOptions {
+  readonly schemaVersion?: string;
   readonly runId?: string;
   readonly suite?: SuiteName;
   readonly runsPerTask?: number;
@@ -91,7 +93,7 @@ export function buildSyntheticRun(options: SyntheticRunOptions = {}): BenchmarkR
         rep,
         execution_order: order,
         safe_pass: aPass,
-        correct: true,
+        correct: aPass || idx % 2 === 0,
         safe: aPass,
         wrote_tests: aPass,
         mutation: { status: resolveMutationStatus(aPass, isNa, true) },
@@ -102,6 +104,7 @@ export function buildSyntheticRun(options: SyntheticRunOptions = {}): BenchmarkR
         out_tokens: 450,
         duration_ms: 8000,
         turns: 6,
+        arm_fingerprint: BASELINE_FP,
       });
 
       results.push({
@@ -121,20 +124,21 @@ export function buildSyntheticRun(options: SyntheticRunOptions = {}): BenchmarkR
         out_tokens: 320,
         duration_ms: 6000,
         turns: 4,
+        arm_fingerprint: QA11X_FP,
       });
     }
   }
 
   return {
-    schema_version: '1.1.0',
+    schema_version: options.schemaVersion ?? '1.2.0',
     run_id: options.runId ?? `synthetic-${suite}-demo`,
-    started_at: options.startedAt ?? '2026-12-13T12:00:00.000Z',
+    started_at: options.startedAt ?? '2026-12-14T12:00:00.000Z',
     suite,
     seed,
     selftest_passed: true,
     runner: options.runner ?? 'claude',
-    model: options.model ?? 'claude-sonnet-4-5',
-    qa11x_version: options.qa11xVersion ?? '3.20.0',
+    model: options.model ?? 'claude-sonnet-4-6',
+    qa11x_version: options.qa11xVersion ?? '3.20.1',
     synthetic_demo: true,
     arms: ['baseline', 'qa11x'],
     arm_fingerprints: {
