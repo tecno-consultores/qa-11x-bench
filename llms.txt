@@ -1,0 +1,27 @@
+# qa-11x-bench (AI Agent Reference)
+
+> Offline `$0` statistical validator (`pass^k`, 95% bootstrap CI), versioned benchmark registry, and static `dist/leaderboard.json` / `dist/index.html` generator for the QA-11X ecosystem (`MIT`, `tier: enterprise`, Node/TypeScript).
+
+## Primary CLI Entrypoint (`./scripts/bench.sh`)
+All offline commands run inside pinned non-root `sinfallas/base-node-ionic:26` with `--network none`:
+- `./scripts/bench.sh validate [--run <path> | --results-dir <dir>] [--json]` — Validate archived runs in `results/` or a single run directory against schema & SHA-256 integrity.
+- `./scripts/bench.sh ingest --run-dir <path> [--results-dir <dir>] [--json]` — Audit and ingest a verified run into `results/index.json` (fails closed on tampering or missing fields).
+- `./scripts/bench.sh build-site [--results-dir <dir>] [--out-dir <dir>] [--json]` — Build static WCAG 2.1 AA `dist/index.html` and canonical `dist/leaderboard.json` (`schema_version: "1.0.0"`, `index_sha256`, `entry_sha256`).
+- `./scripts/bench.sh verify-leaderboard <path> [--json]` — Offline cryptographic verification of `dist/leaderboard.json` schema and `index_sha256`.
+- `./scripts/bench.sh summary [--results-dir <dir>] [--markdown | --json]` — Print summary statistics for archived runs.
+- `./scripts/bench.sh run-lab-ab [--execute] [run.mjs flags...]` — Strictly opt-in delegation to `../qa-11x-lab/benchmarks/agentic/run.mjs` (never run by `make qa-all`; requires explicit operator confirmation for live API tokens).
+- `./scripts/bench.sh --version` | `--help`
+
+## Exit Codes & Contracts
+- Exit codes: `0` PASS, `1` validation/integrity/security failure, `2` CLI usage error.
+- Schemas: `schemas/leaderboard.v1.schema.json` (`schema_version: "1.0.0"`), `schemas/benchmark-run.v1.schema.json`.
+- Consumer: `qa-11x-website/scripts/sync-leaderboard.mjs` consumes `dist/leaderboard.json` offline (`0` runtime browser fetches).
+
+## Offline QA & Embedded Lab (Rule Zero Docker)
+- `make build` — Compile `dist/cli.js` inside pinned Node 26 container.
+- `make qa-all` — Serialized lint, TypeScript strict, Vitest (`>= 95%`), BATS/kcov (`>= 95%`), Playwright+Axe WCAG 2.1 AA, `$0` offline.
+- `make qa-lab` — Embedded trimodal offline lab (`tests/lab/`, `< 60s`, `--network none`, Zero-Footprint).
+
+## Invariants & Human Docs
+- `$0` offline default: zero live LLM calls in CI or `make qa-all`; strict duplicate JSON key & XSS rejection; local `git commit` only (`QA-GIT-GATE-01`).
+- Human docs: `README.md`, `README.es.md`, `TESTING.md`, `TESTING.es.md`, `ROADMAP.md`, `ROADMAP.es.md`, `AGENTS.md`.
