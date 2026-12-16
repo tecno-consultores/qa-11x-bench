@@ -10,6 +10,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-15
+
+### Added
+- Frozen Draft 2020-12 JSON Schemas under `schemas/`: `results-index.v1.schema.json` (`schema_version: "1.0.0"`, canonical `index_sha256` & `entry_sha256`) and `leaderboard.v1.schema.json` (`schema_version: "1.0.0"`, `filters`, `task_breakdown`, `warnings`, `synthetic_demo`).
+- Offline `v1.0.0` contract-freeze unit suite (`tests/v100-contract-freeze.unit.test.ts`) verifying Draft 2020-12 schema parity, honest Virgin `results/index.json` (`runs: []`), offline `verifyLeaderboardPath` integrity, and fail-closed rejection on breaking schema/digest mutations.
+
+### Changed
+- Graduated Milestone 3 (`v1.0.0`) across `package.json`, `src/types.ts` (`PACKAGE_VERSION = '1.0.0'`), and `architecture/qa-11x-bench.calm.json` (`30/30` Vitest `99.00%` Stmts / `95.64%` Branch, `11/11` BATS `100%` `kcov`, Playwright WCAG 2.1 AA `4/4` `0` violations, `make qa-lab` `0.09s` `$0` offline Zero-Footprint).
+
 ## [0.3.0] - 2026-12-14
 
 ### Added

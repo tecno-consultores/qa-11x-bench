@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qa-11x.tecnoconsultores.net/schemas/results-index.v1.schema.json",
+  "title": "QA-11X Bench Results Index Contract v1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generated_at", "runs", "index_sha256"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "index_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "run_id",
+          "started_at",
+          "suite",
+          "runner",
+          "model",
+          "qa11x_version",
+          "synthetic_demo",
+          "task_count",
+          "runs_per_task",
+          "seed",
+          "arm_a",
+          "arm_b",
+          "arm_fingerprints",
+          "metrics",
+          "task_breakdown",
+          "warnings",
+          "snapshot_path",
+          "entry_sha256"
+        ],
+        "properties": {
+          "run_id": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
+          "started_at": { "type": "string", "format": "date-time" },
+          "suite": { "type": "string", "enum": ["core", "extended"] },
+          "runner": { "type": "string", "enum": ["claude", "codex", "custom"] },
+          "model": { "type": "string", "minLength": 1 },
+          "qa11x_version": { "type": "string", "minLength": 1 },
+          "synthetic_demo": { "type": "boolean" },
+          "task_count": { "type": "integer", "minimum": 1 },
+          "runs_per_task": { "type": "integer", "minimum": 1 },
+          "seed": { "type": "integer" },
+          "arm_a": { "type": "string", "minLength": 1 },
+          "arm_b": { "type": "string", "minLength": 1 },
+          "arm_fingerprints": {
+            "type": "object",
+            "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          },
+          "metrics": { "type": "object" },
+          "task_breakdown": { "type": "array", "items": { "type": "object" } },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["code", "severity", "message", "metric_value", "threshold"],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": ["LOW_RUNS_PER_TASK", "CORE_SUITE_SMALL_N", "MUTATOR_NOT_APPLICABLE_HIGH"]
+                },
+                "severity": { "const": "warning" },
+                "message": { "type": "string", "minLength": 1 },
+                "metric_value": { "type": "number" },
+                "threshold": { "type": "number" }
+              }
+            }
+          },
+          "snapshot_path": { "type": "string", "minLength": 1 },
+          "entry_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    }
+  }
+}

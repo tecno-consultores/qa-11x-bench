@@ -13,7 +13,7 @@
 > **LIVING ROADMAP POLICY (Pattern A — Standard QA-11X):**
 > 1. This file tracks **only active (`🚧 In Progress`) and planned (`⏳ Pending`) milestones** so maintainers and AI agents always see current priorities without historical token bloat.
 > 2. Once a milestone reaches `100%`, summarize deliverables under `## [Unreleased]` in [`CHANGELOG.md`](CHANGELOG.md) (and its mirror `CHANGELOG.es.md`) and graduate it out of `ROADMAP.md` / `ROADMAP.es.md`.
-> 3. **Delivered History (`v0.1.0`, Milestones 1–2 `v0.2.0–v0.3.0` under `[Unreleased]`):** Permanently preserved in [`CHANGELOG.md`](CHANGELOG.md), [`TESTING.md`](TESTING.md), [`SECURITY.md`](SECURITY.md), and `git log`.
+> 3. **Delivered History (`v0.1.0–v1.0.0`):** Permanently preserved in [`CHANGELOG.md`](CHANGELOG.md), [`TESTING.md`](TESTING.md), [`SECURITY.md`](SECURITY.md), and `git log`.
 
 ---
 
@@ -21,22 +21,14 @@
 
 | Milestone | Scope & Target Release | Priority, Wave & Dependencies | Status | Progress |
 | :--- | :--- | :--- | :---: | :---: |
-| **Milestone 3** | `v1.0.0` — Contract Freeze v1, `qa-11x-website` Offline Integration & Ecosystem E2E | P2 · Wave 3 · Deps: `qa-11x-website` (Wave 3), `qa-11x-lab` `E2E-01`/`E2E-02` | ⏳ Pending | 0% |
+| **Post-`v1.0.0` Backlog** | `v1.1.0+` — Opt-In Live A/B Archival & Optional Statistical Extensions | P3 · Optional · Zero breaking changes to `1.0.0` frozen schemas | ⏳ Pending | 0% |
 
 ---
 
-## ⏳ Milestone 3: `v1.0.0` — Contract Freeze v1, `qa-11x-website` Offline Integration & Ecosystem E2E
+## ⏳ Post-`v1.0.0` Backlog (Optional / Deferred)
 
-### Deliverables
-
-- [ ] Publish and freeze formal JSON Schemas for `results/index.json` (`1.0.0`) and `dist/leaderboard.json` (`1.0.0`) with deterministic canonical digests (`entry_sha256`, `index_sha256`).
-- [ ] Certify build-time offline consumption of `dist/leaderboard.json` in `qa-11x-website` (`/benchmarks/` and `/es/benchmarks/` via `scripts/sync-leaderboard.mjs`, `0` runtime fetches, `0` `<form>`, `0` `v-html`) and in `qa-11x-lab` `E2E-01`/`E2E-02`.
-- [ ] Certify `v1.0.0` locally under `QA-GIT-GATE-01` (Virgin registry or cryptographically audited real runs only — zero fabricated results, zero auto-`git push`).
-
-### Exit Criteria
-
-- `qa-11x-lab` `E2E-01`/`E2E-02` and `qa-11x-website` offline SSG verification pass with `QA_MAX_CONCURRENT_CONTAINERS=1` and Zero-Footprint.
-- All default QA targets execute at `$0` API spend under `--network none`.
+- [ ] Archive operator-triggered real A/B agentic runs (`./scripts/bench.sh run-lab-ab --execute` → `ingest`) when live benchmark budgets are allocated, preserving honest Virgin `results/index.json` until then.
+- [ ] Evaluate optional post-`v1.0.0` multi-run statistical extensions (Holm-Bonferroni/FDR, exact McNemar, UK AISI Inspect AI export) only once `>= 3` real archived studies exist.
 
 ---
 

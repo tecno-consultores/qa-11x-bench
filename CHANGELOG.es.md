@@ -10,6 +10,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) y [Ver
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-15
+
+### Añadido
+- Esquemas JSON Draft 2020-12 congelados bajo `schemas/`: `results-index.v1.schema.json` (`schema_version: "1.0.0"`, digests canónicos `index_sha256` y `entry_sha256`) y `leaderboard.v1.schema.json` (`schema_version: "1.0.0"`, `filters`, `task_breakdown`, `warnings`, `synthetic_demo`).
+- Suite unitaria offline de congelación `v1.0.0` (`tests/v100-contract-freeze.unit.test.ts`) validando paridad de esquemas Draft 2020-12, registro Virgen honesto `results/index.json` (`runs: []`), integridad offline `verifyLeaderboardPath` y rechazo fail-closed ante mutaciones de esquema o digest.
+
+### Cambiado
+- Graduado el Hito 3 (`v1.0.0`) en `package.json`, `src/types.ts` (`PACKAGE_VERSION = '1.0.0'`) y `architecture/qa-11x-bench.calm.json` (`30/30` Vitest `99.00%` Stmts / `95.64%` Branch, `11/11` BATS `100%` `kcov`, Playwright WCAG 2.1 AA `4/4` `0` violaciones, `make qa-lab` `0.09s` `$0` offline Zero-Footprint).
+
 ## [0.3.0] - 2026-12-14
 
 ### Añadido
