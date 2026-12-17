@@ -269,10 +269,18 @@ try {
 
   assert.ok(fs.statSync(path.join(REPO_ROOT, 'llms.txt')).size <= 4096, 'llms.txt > 4096 B');
   assert.ok(fs.statSync(path.join(REPO_ROOT, 'AGENTS.md')).size <= 8192, 'AGENTS.md > 8192 B');
-  const passJson = captureCli(['validate', '--results-dir', path.join(REPO_ROOT, 'results'), '--json']);
+  const passJson = captureCli([
+    'validate',
+    '--results-dir',
+    path.join(REPO_ROOT, 'results'),
+    '--json',
+  ]);
   assert.equal(passJson.code, 0);
   const passOut = passJson.stdout.trim();
-  assert.ok(!passOut.includes('\n') && !passOut.includes('\u001b['), 'PASS JSON not compact/ANSI-free');
+  assert.ok(
+    !passOut.includes('\n') && !passOut.includes('\u001b['),
+    'PASS JSON not compact/ANSI-free',
+  );
   assert.ok(Buffer.byteLength(passOut, 'utf8') <= 2048, 'PASS --json > 2048 B');
 
   const { formatCompactCliJson } = await import('../../dist/cli.js');
@@ -281,7 +289,10 @@ try {
     15,
     false,
   );
-  assert.ok(!massiveRaw.includes('\n') && !massiveRaw.includes('\u001b['), 'FAIL JSON not compact/ANSI-free');
+  assert.ok(
+    !massiveRaw.includes('\n') && !massiveRaw.includes('\u001b['),
+    'FAIL JSON not compact/ANSI-free',
+  );
   assert.ok(Buffer.byteLength(massiveRaw, 'utf8') <= 8192, 'Massive FAIL --json > 8192 B');
   const massiveDoc = JSON.parse(massiveRaw);
   assert.equal(massiveDoc.truncated, true);

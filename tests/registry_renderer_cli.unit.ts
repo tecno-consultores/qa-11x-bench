@@ -569,10 +569,13 @@ describe('governance & container isolation invariants (REQ-004, REQ-007, REQ-008
 
     const out: string[] = [];
     const err: string[] = [];
-    const rc = runCli(['validate', '--results-dir', path.resolve('results'), '--json', '--limit', '5', '--full'], {
-      stdout: (m) => out.push(m),
-      stderr: (m) => err.push(m),
-    });
+    const rc = runCli(
+      ['validate', '--results-dir', path.resolve('results'), '--json', '--limit', '5', '--full'],
+      {
+        stdout: (m) => out.push(m),
+        stderr: (m) => err.push(m),
+      },
+    );
     expect(rc).toBe(0);
     expect(out.join('')).not.toContain('\n');
     expect(Buffer.byteLength(out.join(''), 'utf8')).toBeLessThanOrEqual(2048);
