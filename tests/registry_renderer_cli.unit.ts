@@ -542,4 +542,45 @@ describe('governance & container isolation invariants (REQ-004, REQ-007, REQ-008
     const virginIdx = loadResultsIndex(path.resolve('results'));
     expect(virginIdx.runs).toEqual([]);
   });
+
+  it('Mandate #5 (QA-AI-TOKEN-ECON-01): emits compact ANSI-free bounded --json and honors --limit/--full', async () => {
+    const { formatCompactCliJson, runCli } = await import('../src/cli.js');
+    const rawOk = formatCompactCliJson({ ok: true, msg: '\u001b[32mPASS\u001b[0m' });
+    expect(rawOk).not.toContain('\n');
+    expect(rawOk).not.toContain('\u001b[');
+    expect(rawOk).toBe('{"ok":true,"msg":"PASS"}');
+
+    const many = { ok: false, errors: Array.from({ length: 30 }, (_, i) => `e-${i}`) };
+    const capped = JSON.parse(formatCompactCliJson(many, 10, false)) as {
+      errors: string[];
+      truncated?: boolean;
+      remaining?: number;
+    };
+    expect(capped.truncated).toBe(true);
+    expect(capped.remaining).toBe(20);
+    expect(capped.errors).toHaveLength(10);
+
+    const uncapped = JSON.parse(formatCompactCliJson(many, 10, true)) as {
+      errors: string[];
+      truncated?: boolean;
+    };
+    expect(uncapped.truncated).toBeUndefined();
+    expect(uncapped.errors).toHaveLength(30);
+
+    const out: string[] = [];
+    const err: string[] = [];
+    const rc = runCli(['validate', '--results-dir', path.resolve('results'), '--json', '--limit', '5', '--full'], {
+      stdout: (m) => out.push(m),
+      stderr: (m) => err.push(m),
+    });
+    expect(rc).toBe(0);
+    expect(out.join('')).not.toContain('\n');
+    expect(Buffer.byteLength(out.join(''), 'utf8')).toBeLessThanOrEqual(2048);
+
+    const badRc = runCli(['validate', '--limit', '-1'], {
+      stdout: (m) => out.push(m),
+      stderr: (m) => err.push(m),
+    });
+    expect(badRc).toBe(2);
+  });
 });

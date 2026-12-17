@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { stripVTControlCharacters } from 'node:util';
 import {
   ingestRun,
   loadResultsIndex,
@@ -33,6 +34,49 @@ interface ParsedCliOptions {
   readonly outDir: string;
   readonly json: boolean;
   readonly markdown: boolean;
+  readonly limit: number;
+  readonly full: boolean;
+}
+
+const DEFAULT_JSON_LIMIT = 20;
+const BOUNDED_ARRAY_KEYS = ['errors', 'runs', 'warnings'] as const;
+
+export function formatCompactCliJson(
+  payload: unknown,
+  limit = DEFAULT_JSON_LIMIT,
+  full = false,
+): string {
+  const target = boundPayloadArrays(payload, limit, full);
+  const raw = JSON.stringify(target, (_k: string, v: unknown) =>
+    typeof v === 'string' ? stripVTControlCharacters(v) : v,
+  );
+  return stripVTControlCharacters(raw);
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function capRecordKey(out: Record<string, unknown>, key: string, limit: number): number {
+  const val = out[key];
+  if (!Array.isArray(val) || val.length <= limit) {
+    return 0;
+  }
+  out[key] = val.slice(0, limit);
+  return val.length - limit;
+}
+
+function boundPayloadArrays(payload: unknown, limit: number, full: boolean): unknown {
+  if (full || limit <= 0 || !isPlainRecord(payload)) {
+    return payload;
+  }
+  const out: Record<string, unknown> = { ...payload };
+  const remaining = BOUNDED_ARRAY_KEYS.reduce((acc, k) => acc + capRecordKey(out, k, limit), 0);
+  if (remaining > 0) {
+    out['truncated'] = true;
+    out['remaining'] = remaining;
+  }
+  return out;
 }
 
 const DEFAULT_IO: CliIo = {
@@ -64,6 +108,8 @@ interface MutableFlags {
   outDir: string;
   json: boolean;
   markdown: boolean;
+  limit: number;
+  full: boolean;
 }
 
 function consumeFlagPair(
@@ -87,6 +133,13 @@ function consumeFlagPair(
     '--out-dir': (val) => {
       flags.outDir = val;
     },
+    '--limit': (val) => {
+      const parsed = Number.parseInt(val, 10);
+      if (!Number.isInteger(parsed) || parsed < 0) {
+        throw new Error(`Flag "--limit" must be a non-negative integer, got "${val}".`);
+      }
+      flags.limit = parsed;
+    },
   };
   const setter = setters[token];
   if (!setter) {
@@ -106,6 +159,10 @@ function consumeSimpleFlag(flag: string, flags: MutableFlags): boolean {
   }
   if (flag === '--markdown') {
     flags.markdown = true;
+    return true;
+  }
+  if (flag === '--full') {
+    flags.full = true;
     return true;
   }
   return false;
@@ -153,6 +210,8 @@ function buildParsedOptions(command: string, flags: MutableFlags): ParsedCliOpti
     outDir: flags.outDir,
     json: flags.json,
     markdown: flags.markdown,
+    limit: flags.limit,
+    full: flags.full,
   };
   const withRun = flags.runPath === undefined ? base : { ...base, runPath: flags.runPath };
   return flags.leaderboardPath === undefined
@@ -168,6 +227,8 @@ function parseCliArgs(argv: readonly string[]): ParsedCliOptions {
     outDir: path.resolve('dist'),
     json: false,
     markdown: false,
+    limit: DEFAULT_JSON_LIMIT,
+    full: false,
   };
   let i = 1;
   while (i < argv.length) {
@@ -216,7 +277,7 @@ function handleValidate(opts: ParsedCliOptions, io: CliIo): number {
   if (opts.runPath) {
     const res = validateRunPath(opts.runPath);
     if (opts.json) {
-      io.stdout(JSON.stringify(res, null, 2));
+      io.stdout(formatCompactCliJson(res, opts.limit, opts.full));
       return res.ok ? 0 : 1;
     }
     if (!res.ok) {
@@ -234,7 +295,7 @@ function handleValidate(opts: ParsedCliOptions, io: CliIo): number {
 function handleValidateRegistry(opts: ParsedCliOptions, io: CliIo): number {
   const res = validateRegistry(opts.resultsDir);
   if (opts.json) {
-    io.stdout(JSON.stringify(res, null, 2));
+    io.stdout(formatCompactCliJson(res, opts.limit, opts.full));
     return res.ok ? 0 : 1;
   }
   if (!res.ok) {
@@ -252,7 +313,7 @@ function handleIngest(opts: ParsedCliOptions, io: CliIo): number {
   }
   const res = ingestRun(opts.runPath, opts.resultsDir);
   if (opts.json) {
-    io.stdout(JSON.stringify(res, null, 2));
+    io.stdout(formatCompactCliJson(res, opts.limit, opts.full));
     return res.ok ? 0 : 1;
   }
   if (!res.ok) {
@@ -268,7 +329,7 @@ function handleIngest(opts: ParsedCliOptions, io: CliIo): number {
 function handleBuildSite(opts: ParsedCliOptions, io: CliIo): number {
   const built = buildSite(opts.resultsDir, opts.outDir);
   if (opts.json) {
-    io.stdout(JSON.stringify(built, null, 2));
+    io.stdout(formatCompactCliJson(built, opts.limit, opts.full));
     return 0;
   }
   io.stdout(
@@ -279,11 +340,11 @@ function handleBuildSite(opts: ParsedCliOptions, io: CliIo): number {
 
 function reportLeaderboardVerification(
   res: LeaderboardVerificationResult,
-  asJson: boolean,
+  opts: ParsedCliOptions,
   io: CliIo,
 ): number {
-  if (asJson) {
-    io.stdout(JSON.stringify(res, null, 2));
+  if (opts.json) {
+    io.stdout(formatCompactCliJson(res, opts.limit, opts.full));
     return res.ok ? 0 : 1;
   }
   if (!res.ok) {
@@ -301,13 +362,13 @@ function handleVerifyLeaderboard(opts: ParsedCliOptions, io: CliIo): number {
     return 2;
   }
   const res = verifyLeaderboardPath(opts.leaderboardPath);
-  return reportLeaderboardVerification(res, opts.json, io);
+  return reportLeaderboardVerification(res, opts, io);
 }
 
 function handleSummary(opts: ParsedCliOptions, io: CliIo): number {
   const index = loadResultsIndex(opts.resultsDir);
   if (opts.json) {
-    io.stdout(JSON.stringify(index, null, 2));
+    io.stdout(formatCompactCliJson(index, opts.limit, opts.full));
     return 0;
   }
   io.stdout(formatSummaryMarkdown(index));

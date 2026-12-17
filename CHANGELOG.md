@@ -10,6 +10,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Added
+- **Mandate #5 — Strict AI Token Economy (`QA-AI-TOKEN-ECON-01`, `src/cli.ts`, `tests/lab/verify-lab.mjs`, `tests/registry_renderer_cli.unit.ts`):**
+  - Switched CLI `--json` stdout to compact minified, ANSI-free JSON (`PASS <= 2 KB`) with bounded `errors`/`runs`/`warnings` truncation (`--limit` default `20`, `--full` opt-in, `truncated: true`, `remaining: N`, `FAIL <= 8 KB`) while keeping on-disk `results/index.json` and `leaderboard.json` untouched.
+  - Added automated offline `QA-AI-TOKEN-ECON-01` assertions (`PASS <= 2 KB`, massive `FAIL <= 8 KB`, `0` ANSI, `llms.txt <= 4 KB`, `AGENTS.md <= 8 KB`) to `tests/lab/verify-lab.mjs`.
+
 ## [1.0.0] - 2026-12-15
 
 ### Added

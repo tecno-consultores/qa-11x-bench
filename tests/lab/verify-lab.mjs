@@ -262,10 +262,31 @@ try {
   assert.ok(xssHtml.includes('&lt;script&gt;window.__lab_xss=true&lt;/script&gt;'));
   assert.match(xssHtml, /script-src (?:'|&#39;)sha256-[A-Za-z0-9+/=]+(?:'|&#39;)/);
 
-  // 5. Verify governance, Rule Zero container hardening, and Zero-Footprint (REQ-004, REQ-006, REQ-007, REQ-008)
+  // 5. Verify governance, Rule Zero container hardening, QA-AI-TOKEN-ECON-01, and Zero-Footprint
   const composeText = fs.readFileSync(path.join(REPO_ROOT, 'docker-compose.qa.yml'), 'utf8');
   assert.ok(composeText.includes('shm_size: "1gb"') && !composeText.includes('ipc: host'));
   assert.ok(!composeText.includes('/var/run/docker.sock'));
+
+  assert.ok(fs.statSync(path.join(REPO_ROOT, 'llms.txt')).size <= 4096, 'llms.txt > 4096 B');
+  assert.ok(fs.statSync(path.join(REPO_ROOT, 'AGENTS.md')).size <= 8192, 'AGENTS.md > 8192 B');
+  const passJson = captureCli(['validate', '--results-dir', path.join(REPO_ROOT, 'results'), '--json']);
+  assert.equal(passJson.code, 0);
+  const passOut = passJson.stdout.trim();
+  assert.ok(!passOut.includes('\n') && !passOut.includes('\u001b['), 'PASS JSON not compact/ANSI-free');
+  assert.ok(Buffer.byteLength(passOut, 'utf8') <= 2048, 'PASS --json > 2048 B');
+
+  const { formatCompactCliJson } = await import('../../dist/cli.js');
+  const massiveRaw = formatCompactCliJson(
+    { ok: false, errors: Array.from({ length: 35 }, (_, i) => `\u001b[31merr-${i}\u001b[0m`) },
+    15,
+    false,
+  );
+  assert.ok(!massiveRaw.includes('\n') && !massiveRaw.includes('\u001b['), 'FAIL JSON not compact/ANSI-free');
+  assert.ok(Buffer.byteLength(massiveRaw, 'utf8') <= 8192, 'Massive FAIL --json > 8192 B');
+  const massiveDoc = JSON.parse(massiveRaw);
+  assert.equal(massiveDoc.truncated, true);
+  assert.equal(massiveDoc.remaining, 20);
+  assert.equal(massiveDoc.errors.length, 15);
 
   const elapsedSec = (Date.now() - startedMs) / 1000;
   assert.ok(elapsedSec < 60, `Embedded lab exceeded 60s budget: ${elapsedSec.toFixed(2)}s`);
