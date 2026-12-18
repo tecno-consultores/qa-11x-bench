@@ -7,6 +7,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { runCli } from '../src/cli.js';
 import {
+  canonicalJson,
   computeIndexSha256,
   createEmptyResultsIndex,
   ingestRun,
@@ -22,7 +23,7 @@ import {
   escapeHtml,
   renderLeaderboardHtml,
 } from '../src/renderer.js';
-import { isValidIsoTimestamp, PACKAGE_VERSION } from '../src/types.js';
+import { compareCodePoint, isValidIsoTimestamp, PACKAGE_VERSION } from '../src/types.js';
 import { buildSyntheticRun } from './fixtures/syntheticFixtures.js';
 
 const tempDirs: string[] = [];
@@ -276,6 +277,53 @@ describe('registry.ts — expanded SEC-06 redaction, ingest & verification (REQ-
     fs.writeFileSync(dupFile, '{"schema_version":"1.0.0","schema_version":"1.0.0"}', 'utf8');
     expect(verifyLeaderboardPath(dupFile).ok).toBe(false);
     expect(verifyLeaderboardPath('../etc/passwd').ok).toBe(false);
+  });
+
+  it('M-04: sorts canonical JSON keys, run ties, and filters by Unicode code point', () => {
+    expect(compareCodePoint('A', 'a')).toBe(-1);
+    expect(compareCodePoint('a', 'A')).toBe(1);
+    expect(compareCodePoint('same', 'same')).toBe(0);
+    const sorted = ['a', 'Z', '_', 'A', 'z', 'é'].sort(compareCodePoint);
+    expect(sorted).toEqual(['A', 'Z', '_', 'a', 'z', 'é']);
+    const canonical = canonicalJson({ z: 1, B: 2, a: 3, _: 4, é: 5 });
+    expect(canonical).toBe('{"B":2,"_":4,"a":3,"z":1,"é":5}');
+    expect(canonicalJson({ b: [{ z: 1, Z: 2 }], A: 0 })).toBe('{"A":0,"b":[{"Z":2,"z":1}]}');
+
+    const root = makeTempDir('qa11x-codepoint-');
+    const resultsDir = path.join(root, 'results');
+    const runLower = buildSyntheticRun({
+      runId: 'run-a-lower',
+      suite: 'core',
+      runsPerTask: 3,
+      startedAt: '2026-12-15T10:00:00.000Z',
+      qa11xVersion: '3.20.0-a',
+    });
+    const runUpper = buildSyntheticRun({
+      runId: 'run-Z-upper',
+      suite: 'core',
+      runsPerTask: 3,
+      startedAt: '2026-12-15T10:00:00.000Z',
+      qa11xVersion: '3.20.0-Z',
+    });
+    const fLower = path.join(root, 'lower.json');
+    const fUpper = path.join(root, 'upper.json');
+    fs.writeFileSync(fLower, JSON.stringify(runLower), 'utf8');
+    fs.writeFileSync(fUpper, JSON.stringify(runUpper), 'utf8');
+    expect(ingestRun(fLower, resultsDir).ok).toBe(true);
+    expect(ingestRun(fUpper, resultsDir).ok).toBe(true);
+
+    const idx = loadResultsIndex(resultsDir);
+    expect(idx.runs.map((r) => r.run_id)).toEqual(['run-Z-upper', 'run-a-lower']);
+
+    const payload = buildLeaderboardPayload(idx);
+    expect(payload.filters.qa11x_versions).toEqual(['3.20.0-Z', '3.20.0-a']);
+    expect(verifyLeaderboardPayload(payload).ok).toBe(true);
+
+    const wrongOrderPayload = {
+      ...payload,
+      filters: { ...payload.filters, qa11x_versions: ['3.20.0-a', '3.20.0-Z'] },
+    };
+    expect(verifyLeaderboardPayload(wrongOrderPayload).ok).toBe(false);
   });
 });
 

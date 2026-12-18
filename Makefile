@@ -3,7 +3,7 @@
 #
 # Rule Zero QA-11X Makefile for qa-11x-bench (100% offline Docker QA, $0 API spend).
 
-.PHONY: help install build qa-lint qa-unit qa-e2e qa-bats qa-lab qa-lab-e2e qa-all qa-clean clean
+.PHONY: help install build qa-lint qa-unit qa-mutation qa-e2e qa-bats qa-lab qa-lab-e2e qa-all qa-clean clean
 
 COMPOSE_FILE ?= docker-compose.qa.yml
 PROJECT_DIR ?= $(CURDIR)
@@ -20,6 +20,7 @@ help:
 	@echo "  make build      - Compile TypeScript engine & CLI to dist/ (offline Docker)"
 	@echo "  make qa-lint    - Run ESLint, Prettier, tsc --noEmit, ShellCheck (-x) & shfmt (offline Docker)"
 	@echo "  make qa-unit    - Run Vitest unit suite (>=95% lines/branches/functions/statements, offline Docker)"
+	@echo "  make qa-mutation - Run Stryker L08 mutation testing on validator & stats (MSI >=80%, offline Docker)"
 	@echo "  make qa-e2e     - Build site & run Playwright + Axe WCAG 2.1 AA E2E at 1280x720 (offline Docker)"
 	@echo "  make qa-bats    - Run BATS + rootless kcov suite for scripts/bench.sh (offline Docker)"
 	@echo "  make qa-lab     - Run embedded offline laboratory (<60s, $0, Zero-Footprint, R4 & mutants)"
@@ -68,6 +69,13 @@ qa-unit:
 		bash -euo pipefail -c 'pnpm --silent run test:unit && if [ -f coverage/lcov.info ]; then cp coverage/lcov.info .agents/.cache/coverage/node.info; fi'
 	@echo "✔ [Unit] Vitest passed (>=95% coverage)."
 
+qa-mutation:
+	@echo "👽 [Mutation] Running Stryker L08 mutation testing (MSI >= 80%, offline Docker)..."
+	@docker compose --project-directory "$(PROJECT_DIR)" -f "$(COMPOSE_FILE)" run --rm -T \
+		-u "$(QA_UID):$(QA_GID)" qa-node \
+		bash -euo pipefail -c 'if ! command -v ps >/dev/null 2>&1; then mkdir -p /tmp/bin; printf "%s\n" "#!/bin/sh" "ppid=\"\"" "while [ \"\$$#\" -gt 0 ]; do case \"\$$1\" in --ppid) ppid=\"\$$2\"; shift 2 ;; *) shift ;; esac; done" "[ -n \"\$$ppid\" ] || exit 1; found=0" "for s in /proc/[0-9]*/status; do [ -r \"\$$s\" ] || continue; out=\"\$$(awk -v target=\"\$$ppid\" '\''/^Pid:/{p=\$$2} /^PPid:/{if(\$$2==target) print p}'\'' \"\$$s\")\"; if [ -n \"\$$out\" ]; then printf \"%s\\n\" \"\$$out\"; found=1; fi; done" "[ \"\$$found\" -eq 1 ]" >/tmp/bin/ps; chmod +x /tmp/bin/ps; export PATH="/tmp/bin:$$PATH"; fi; pnpm --silent run mutate'
+	@echo "✔ [Mutation] Stryker mutation gate >= 80% MSI certified."
+
 qa-e2e: build
 	@echo "🎭 [E2E] Building static site & running Playwright + Axe WCAG 2.1 AA (1280x720, offline)..."
 	@docker compose --project-directory "$(PROJECT_DIR)" -f "$(COMPOSE_FILE)" run --rm -T \
@@ -106,7 +114,7 @@ qa-all: build qa-lint qa-unit qa-e2e qa-bats
 qa-clean:
 	@echo "🧹 [Clean] Cleaning Level-1 technical caches & orphan Compose resources..."
 	@docker compose --project-directory "$(PROJECT_DIR)" -f "$(COMPOSE_FILE)" down --remove-orphans >/dev/null 2>&1 || true
-	@rm -rf "$(PROJECT_DIR)/.eslintcache" "$(PROJECT_DIR)/.nyc_output" "$(PROJECT_DIR)/.bats-battery" "$(PROJECT_DIR)/kcov-merged"
+	@rm -rf "$(PROJECT_DIR)/.eslintcache" "$(PROJECT_DIR)/.nyc_output" "$(PROJECT_DIR)/.bats-battery" "$(PROJECT_DIR)/kcov-merged" "$(PROJECT_DIR)/.stryker-tmp"
 	@echo "✔ [Clean] Level-1 caches purged (results/, reports & Docker images preserved)."
 
 clean: qa-clean

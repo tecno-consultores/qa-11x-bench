@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runCli } from '../../dist/cli.js';
 import { verifyLeaderboardPath } from '../../dist/registry.js';
+import { compareCodePoint } from '../../dist/types.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -31,7 +32,7 @@ function captureCli(argv) {
 function hashDirectoryTree(rootDir) {
   const entries = [];
   const walk = (dir) => {
-    const names = fs.readdirSync(dir).sort((a, b) => a.localeCompare(b));
+    const names = fs.readdirSync(dir).sort(compareCodePoint);
     for (const name of names) {
       const full = path.join(dir, name);
       const st = fs.lstatSync(full);

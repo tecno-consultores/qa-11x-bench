@@ -300,3 +300,14 @@ export function isValidIsoTimestamp(value: unknown): value is string {
   const parsed = Date.parse(value);
   return Number.isFinite(parsed);
 }
+
+/** Deterministic Unicode code-point string comparator (locale-independent across OS/Docker). */
+export function compareCodePoint(a: string, b: string): number {
+  if (a < b) {
+    return -1;
+  }
+  if (a > b) {
+    return 1;
+  }
+  return 0;
+}

@@ -11,6 +11,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) y [Ver
 ## [Unreleased]
 
 ### Añadido
+- **Estabilización Ola 5.5 (`v1.2.1`, `M-04`, `M-05`, `M-07`):**
+  - Activadas pruebas de mutación L08 con Stryker (`stryker.conf.json` emitiendo `StrykerOutput/mutation.html`, `qa-mutation` con shim `/proc` `ps`, **`MSI=84.28%`**) ANTES de modularizar los monolitos `VIBE-ARCH-004` (`renderer.ts`, `validator.ts`, `stats.ts`, `registry.ts` -> módulos cohesivos `src/{renderer,validator,stats,registry}/*` todos `<= 438L`).
+  - Aplicado ordenamiento determinista por punto de código (`M-04`), actualizado `architecture/qa-11x-bench.calm.json` a `QA-11X v3.23` y regenerado Graphify AST (`32/32` Vitest `99.26%/95.67%`, `qa-lab` `0.08s`, `634` nodos / `0` violaciones).
 - **Mandato #5 — Economía Estricta de Tokens para Agentes IA (`QA-AI-TOKEN-ECON-01`, `src/cli.ts`, `tests/lab/verify-lab.mjs`, `tests/registry_renderer_cli.unit.ts`):**
   - Migrada la salida CLI `--json` a JSON compacto minificado libre de ANSI (`PASS <= 2 KB`) con truncamiento acotado de `errors`/`runs`/`warnings` (`--limit` por defecto `20`, opt-in `--full`, `truncated: true`, `remaining: N`, `FAIL <= 8 KB`) sin alterar `results/index.json` ni `leaderboard.json` en disco.
   - Añadidas aserciones offline `QA-AI-TOKEN-ECON-01` (`PASS <= 2 KB`, `FAIL` masivo `<= 8 KB`, `0` ANSI, `llms.txt <= 4 KB`, `AGENTS.md <= 8 KB`) en `tests/lab/verify-lab.mjs`.

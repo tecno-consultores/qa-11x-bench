@@ -213,6 +213,18 @@ describe('stats.ts — independent deterministic statistics (REQ-002, REQ-003)',
     expect(strippedBreakdown[0]?.arm_a.safe_count).toBeNull();
     expect(strippedBreakdown[0]?.arm_a.wrote_tests_count).toBeNull();
     expect(strippedBreakdown[0]?.arm_a.mutation_counts.KILLED).toBe(0);
+
+    // Task breakdown orders shared tasks deterministically by Unicode code point
+    const mixedCaseRun = {
+      ...run,
+      results: [
+        { ...run.results[0]!, task: 'task-a', arm: 'baseline' },
+        { ...run.results[0]!, task: 'task-a', arm: 'qa11x' },
+        { ...run.results[0]!, task: 'task-Z', arm: 'baseline' },
+        { ...run.results[0]!, task: 'task-Z', arm: 'qa11x' },
+      ],
+    };
+    expect(computeTaskBreakdown(mixedCaseRun).map((row) => row.task)).toEqual(['task-Z', 'task-a']);
   });
 
   it('REQ-002: handles ties, missing optional metrics, and zero mutation cells cleanly', () => {

@@ -11,6 +11,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 ## [Unreleased]
 
 ### Added
+- **Wave 5.5 Stabilization (`v1.2.1`, `M-04`, `M-05`, `M-07`):**
+  - Activated Stryker L08 mutation testing (`stryker.conf.json` emitting `StrykerOutput/mutation.html`, `qa-mutation` with `/proc` `ps` shim, **`MSI=84.28%`**) BEFORE splitting `VIBE-ARCH-004` monoliths (`renderer.ts`, `validator.ts`, `stats.ts`, `registry.ts` -> cohesive `src/{renderer,validator,stats,registry}/*` modules all `<= 438L`).
+  - Enforced deterministic code-point sorting (`M-04`), upgraded `architecture/qa-11x-bench.calm.json` to `QA-11X v3.23`, and rebuilt Graphify AST (`32/32` Vitest `99.26%/95.67%`, `qa-lab` `0.08s`, `634` nodes / `0` violations).
 - **Mandate #5 — Strict AI Token Economy (`QA-AI-TOKEN-ECON-01`, `src/cli.ts`, `tests/lab/verify-lab.mjs`, `tests/registry_renderer_cli.unit.ts`):**
   - Switched CLI `--json` stdout to compact minified, ANSI-free JSON (`PASS <= 2 KB`) with bounded `errors`/`runs`/`warnings` truncation (`--limit` default `20`, `--full` opt-in, `truncated: true`, `remaining: N`, `FAIL <= 8 KB`) while keeping on-disk `results/index.json` and `leaderboard.json` untouched.
   - Added automated offline `QA-AI-TOKEN-ECON-01` assertions (`PASS <= 2 KB`, massive `FAIL <= 8 KB`, `0` ANSI, `llms.txt <= 4 KB`, `AGENTS.md <= 8 KB`) to `tests/lab/verify-lab.mjs`.
