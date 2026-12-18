@@ -23,13 +23,13 @@ function loadStrictObj(relPath: string): Record<string, unknown> {
 }
 
 describe('REQ-007 v1.0.0 frozen JSON Schemas and canonical digest compatibility', () => {
-  it('freezes Draft 2020-12 schemas and package version parity at 1.0.0', () => {
+  it('freezes Draft 2020-12 schemas and package version parity at 1.0.1', () => {
     const pkg = loadStrictObj('package.json');
     const idxSchema = loadStrictObj('schemas/results-index.v1.schema.json');
     const lbSchema = loadStrictObj('schemas/leaderboard.v1.schema.json');
 
-    expect(PACKAGE_VERSION).toBe('1.0.0');
-    expect(pkg.version).toBe('1.0.0');
+    expect(PACKAGE_VERSION).toBe('1.0.1');
+    expect(pkg.version).toBe('1.0.1');
     expect(idxSchema.$schema).toBe('https://json-schema.org/draft/2020-12/schema');
     expect(lbSchema.$schema).toBe('https://json-schema.org/draft/2020-12/schema');
     expect(idxSchema.required).toEqual(['schema_version', 'generated_at', 'runs', 'index_sha256']);

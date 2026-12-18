@@ -10,6 +10,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-18
+
 ### Added
 - **Wave 5.5 Stabilization (`v1.2.1`, `M-04`, `M-05`, `M-07`):**
   - Activated Stryker L08 mutation testing (`stryker.conf.json` emitting `StrykerOutput/mutation.html`, `qa-mutation` with `/proc` `ps` shim, **`MSI=84.28%`**) BEFORE splitting `VIBE-ARCH-004` monoliths (`renderer.ts`, `validator.ts`, `stats.ts`, `registry.ts` -> cohesive `src/{renderer,validator,stats,registry}/*` modules all `<= 438L`).

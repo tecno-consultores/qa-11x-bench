@@ -10,6 +10,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) y [Ver
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-18
+
 ### Añadido
 - **Estabilización Ola 5.5 (`v1.2.1`, `M-04`, `M-05`, `M-07`):**
   - Activadas pruebas de mutación L08 con Stryker (`stryker.conf.json` emitiendo `StrykerOutput/mutation.html`, `qa-mutation` con shim `/proc` `ps`, **`MSI=84.28%`**) ANTES de modularizar los monolitos `VIBE-ARCH-004` (`renderer.ts`, `validator.ts`, `stats.ts`, `registry.ts` -> módulos cohesivos `src/{renderer,validator,stats,registry}/*` todos `<= 438L`).
