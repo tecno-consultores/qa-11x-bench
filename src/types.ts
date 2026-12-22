@@ -19,7 +19,7 @@ export const STANDARD_PASS_K_POINTS: readonly number[] = Object.freeze([1, 3, 5]
 export const MIN_RECOMMENDED_RUNS = 5;
 export const MAX_MUTATOR_NA_RATE = 0.2;
 export const METRIC_TOLERANCE = 1e-4;
-export const PACKAGE_VERSION = '1.0.1';
+export const PACKAGE_VERSION = '1.0.2';
 
 export type PassPowCurve = Readonly<Record<string, number | null>>;
 
