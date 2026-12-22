@@ -22,6 +22,8 @@
   "mutate": [
     "src/validator/jsonAndPaths.ts",
     "src/stats/coreMath.ts",
-    "src/stats/declaredMetrics.ts"
+    "src/stats/declaredMetrics.ts",
+    "src/registry/leaderboardVerifier.ts",
+    "!src/**/*.{unit,spec,test}.*"
   ]
 }

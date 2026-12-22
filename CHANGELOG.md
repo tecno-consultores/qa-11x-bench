@@ -10,6 +10,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Security, Responsive UI & Laboratory (2026-12-22 Audit Remediation)
+- **Parser, Atomic Store & Path Guards (`CON-23`):** Added ancestor-walking `resolveRealOrParent`, `__proto__`/`constructor`/`prototype` rejection + `MAX_JSON_DEPTH = 128` in `jsonAndPaths.ts`, `O_CREAT|O_EXCL` atomic writes + expanded secret redaction in `store.ts`, and `MAX_LEADERBOARD_BYTES = 16 MiB` in `leaderboardVerifier.ts`.
+- **Responsive Mobile Fix, E2E & `QA-LAB-11X-STD`:** Fixed `375px` mobile horizontal overflow in `src/renderer/stylesheet.ts` (`.mono`, `.command-card`, `.footer-inner`), expanded Playwright E2E/Lab to `375/768/1440px` + `UI-11X-01`, added `lighthouserc.cjs`, `.agents/boundaries.json`, `scripts/actualizar-grafos-graphify.sh`, expanded Stryker scope, and added 5-scenario `QA-LAB-11X-STD` runner (`tests/lab/run-lab.mjs --json`).
+
 ## [1.0.1] - 2026-12-18
 
 ### Added

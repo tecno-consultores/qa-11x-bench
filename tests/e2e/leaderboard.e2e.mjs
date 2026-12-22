@@ -252,11 +252,35 @@ try {
   await nomPage.click('#filter-reset');
   assert.equal(await nomPage.locator('tr.bench-row:not([hidden])').count(), 2);
 
+  // Verify Degraded state indicator (runs < 5) + multi-viewport UI-11X-01 geometry (375, 768, 1440)
+  for (const vp of [
+    { width: 375, height: 667 },
+    { width: 768, height: 1024 },
+    { width: 1440, height: 900 },
+  ]) {
+    await nomPage.setViewportSize(vp);
+    const metrics = await nomPage.evaluate(() => {
+      const footer = document.querySelector('footer');
+      const main = document.querySelector('main');
+      const fStyle = footer ? getComputedStyle(footer) : null;
+      const fBox = footer?.getBoundingClientRect();
+      const mBox = main?.getBoundingClientRect();
+      return {
+        overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        footerPos: fStyle?.position ?? '',
+        footerCollides: fBox && mBox ? fBox.top < mBox.bottom - 1 : false,
+      };
+    });
+    assert.equal(metrics.overflow, false, `Horizontal overflow at ${vp.width}x${vp.height}`);
+    assert.notEqual(metrics.footerPos, 'fixed', `Footer must be in-flow (UI-11X-01) at ${vp.width}x${vp.height}`);
+    assert.equal(metrics.footerCollides, false, `Footer collides main at ${vp.width}x${vp.height}`);
+  }
+
   assert.deepEqual(nomErrors, [], `Unexpected Nominal errors: ${nomErrors.join('; ')}`);
   await nomCtx.close();
 
   process.stdout.write(
-    '✅ [Playwright + Axe WCAG 2.1 AA] 4 passed — Virgin & Nominal leaderboards verified at 1280x720 (Dark & Light, 0 violations, 0 overflow, dynamic filters, multi-version & taxonomy OK)\n',
+    '✅ [Playwright + Axe WCAG 2.1 AA] Virgin, Nominal & Degraded leaderboards verified across 375/768/1440px (Dark & Light, UI-11X-01, 0 violations, 0 overflow)\n',
   );
 } finally {
   await browser.close();

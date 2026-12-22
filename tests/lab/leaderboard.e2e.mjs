@@ -136,11 +136,35 @@ try {
   await nomPage.click('#filter-reset');
   assert.equal(await nomPage.locator('tr.bench-row:not([hidden])').count(), 3);
 
+  // Multi-viewport UI-11X-01 geometry sweep (375x667, 768x1024, 1440x900)
+  for (const vp of [
+    { width: 375, height: 667 },
+    { width: 768, height: 1024 },
+    { width: 1440, height: 900 },
+  ]) {
+    await nomPage.setViewportSize(vp);
+    const metrics = await nomPage.evaluate(() => {
+      const footer = document.querySelector('footer');
+      const main = document.querySelector('main');
+      const fStyle = footer ? getComputedStyle(footer) : null;
+      const fBox = footer?.getBoundingClientRect();
+      const mBox = main?.getBoundingClientRect();
+      return {
+        overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        footerPos: fStyle?.position ?? '',
+        footerCollides: fBox && mBox ? fBox.top < mBox.bottom - 1 : false,
+      };
+    });
+    assert.equal(metrics.overflow, false, `Lab overflow at ${vp.width}x${vp.height}`);
+    assert.notEqual(metrics.footerPos, 'fixed', `Lab footer fixed at ${vp.width}x${vp.height}`);
+    assert.equal(metrics.footerCollides, false, `Lab footer collides main at ${vp.width}x${vp.height}`);
+  }
+
   assert.deepEqual(nomErrors, [], `Unexpected Nominal errors: ${nomErrors.join('; ')}`);
   await nomCtx.close();
 
   process.stdout.write(
-    '✅ [Embedded Lab E2E] PASS — Playwright + Axe WCAG 2.1 AA (Dark/Light, Virgin & Nominal v1.2.0, shm_size: 1gb, 0 violations)\n',
+    '✅ [Embedded Lab E2E] PASS — Playwright + Axe WCAG 2.1 AA (Dark/Light, Virgin & Nominal/Degraded v1.2.0 across 375/768/1440px, UI-11X-01, 0 violations)\n',
   );
 } finally {
   await browser.close();

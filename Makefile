@@ -95,10 +95,10 @@ qa-bats:
 	@echo "✔ [BATS + kcov] Suites passed (>=95% coverage) and Cobertura XML written to .agents/.cache/coverage/bash.xml."
 
 qa-lab: build
-	@echo "🧪 [Lab] Running embedded offline laboratory (<60s, $0 API spend, Zero-Footprint)..."
+	@echo "🧪 [Lab] Running embedded offline laboratory (QA-LAB-11X-STD, $0 API spend, Zero-Footprint)..."
 	@docker compose --project-directory "$(PROJECT_DIR)" -f "$(COMPOSE_FILE)" run --rm -T \
 		-u "$(QA_UID):$(QA_GID)" qa-node \
-		node tests/lab/verify-lab.mjs
+		node tests/lab/run-lab.mjs --json
 	@echo "✔ [Lab] Embedded offline laboratory passed (R4, trimodal fixtures & adversarial mutants)."
 
 qa-lab-e2e: build

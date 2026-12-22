@@ -10,6 +10,8 @@ interface JsonCursor {
 }
 
 const WHITESPACE_CHARS = new Set([' ', '\t', '\r', '\n']);
+export const MAX_JSON_DEPTH = 128;
+const FORBIDDEN_PROTO_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 function skipWs(cursor: JsonCursor): void {
   while (cursor.index < cursor.src.length) {
@@ -74,7 +76,10 @@ function expectChar(cursor: JsonCursor, expected: string): void {
   cursor.index += 1;
 }
 
-function scanJsonArray(cursor: JsonCursor): void {
+function scanJsonArray(cursor: JsonCursor, depth: number): void {
+  if (depth > MAX_JSON_DEPTH) {
+    throw new Error(`JSON nesting depth exceeds maximum allowed limit (${MAX_JSON_DEPTH}).`);
+  }
   cursor.index += 1;
   skipWs(cursor);
   if (cursor.src[cursor.index] === ']') {
@@ -82,7 +87,7 @@ function scanJsonArray(cursor: JsonCursor): void {
     return;
   }
   while (cursor.index < cursor.src.length) {
-    scanJsonValue(cursor);
+    scanJsonValue(cursor, depth + 1);
     skipWs(cursor);
     const next = cursor.src[cursor.index];
     if (next === ']') {
@@ -94,18 +99,24 @@ function scanJsonArray(cursor: JsonCursor): void {
   throw new Error('Unterminated JSON array.');
 }
 
-function scanObjectEntry(cursor: JsonCursor, keys: Set<string>): void {
+function scanObjectEntry(cursor: JsonCursor, keys: Set<string>, depth: number): void {
   skipWs(cursor);
   const key = readJsonString(cursor);
+  if (FORBIDDEN_PROTO_KEYS.has(key)) {
+    throw new Error(`Forbidden prototype-pollution JSON key rejected: "${key}".`);
+  }
   if (keys.has(key)) {
     throw new Error(`Duplicate JSON key rejected: "${key}".`);
   }
   keys.add(key);
   expectChar(cursor, ':');
-  scanJsonValue(cursor);
+  scanJsonValue(cursor, depth + 1);
 }
 
-function scanJsonObject(cursor: JsonCursor): void {
+function scanJsonObject(cursor: JsonCursor, depth: number): void {
+  if (depth > MAX_JSON_DEPTH) {
+    throw new Error(`JSON nesting depth exceeds maximum allowed limit (${MAX_JSON_DEPTH}).`);
+  }
   cursor.index += 1;
   skipWs(cursor);
   if (cursor.src[cursor.index] === '}') {
@@ -114,7 +125,7 @@ function scanJsonObject(cursor: JsonCursor): void {
   }
   const keys = new Set<string>();
   while (cursor.index < cursor.src.length) {
-    scanObjectEntry(cursor, keys);
+    scanObjectEntry(cursor, keys, depth);
     skipWs(cursor);
     const next = cursor.src[cursor.index];
     if (next === '}') {
@@ -126,15 +137,15 @@ function scanJsonObject(cursor: JsonCursor): void {
   throw new Error('Unterminated JSON object.');
 }
 
-function scanJsonValue(cursor: JsonCursor): void {
+function scanJsonValue(cursor: JsonCursor, depth = 0): void {
   skipWs(cursor);
   const ch = cursor.src[cursor.index];
   if (ch === '{') {
-    scanJsonObject(cursor);
+    scanJsonObject(cursor, depth);
     return;
   }
   if (ch === '[') {
-    scanJsonArray(cursor);
+    scanJsonArray(cursor, depth);
     return;
   }
   if (ch === '"') {
@@ -144,10 +155,10 @@ function scanJsonValue(cursor: JsonCursor): void {
   scanJsonPrimitive(cursor);
 }
 
-/** Parse JSON strictly rejecting duplicate object keys at any nesting level. */
+/** Parse JSON strictly rejecting duplicate keys, prototype keys, and excessive nesting depth. */
 export function parseJsonNoDuplicateKeys(raw: string): unknown {
   const cursor: JsonCursor = { src: raw, index: 0 };
-  scanJsonValue(cursor);
+  scanJsonValue(cursor, 0);
   skipWs(cursor);
   if (cursor.index !== raw.length) {
     throw new Error(`Unexpected trailing JSON content at offset ${cursor.index}.`);
@@ -163,12 +174,19 @@ export function hasPathTraversalSegment(rawPath: string): boolean {
 }
 
 function resolveRealOrParent(targetPath: string): string {
-  if (fs.existsSync(targetPath)) {
-    return fs.realpathSync(targetPath);
+  const abs = path.resolve(targetPath);
+  const pending: string[] = [];
+  let cursor = abs;
+  while (!fs.existsSync(cursor)) {
+    const parent = path.dirname(cursor);
+    if (parent === cursor) {
+      return abs;
+    }
+    pending.unshift(path.basename(cursor));
+    cursor = parent;
   }
-  const parent = path.dirname(targetPath);
-  const realParent = fs.existsSync(parent) ? fs.realpathSync(parent) : path.resolve(parent);
-  return path.join(realParent, path.basename(targetPath));
+  const realAncestor = fs.realpathSync(cursor);
+  return pending.length === 0 ? realAncestor : path.join(realAncestor, ...pending);
 }
 
 function isWithinBase(realBase: string, realTarget: string): boolean {

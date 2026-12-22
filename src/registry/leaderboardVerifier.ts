@@ -162,13 +162,26 @@ export function verifyLeaderboardPayload(raw: unknown): LeaderboardVerificationR
   return { ok: errors.length === 0, total_runs: raw.runs.length, index_sha256: sha, errors };
 }
 
-/** Validate a dist/leaderboard.json file offline with SEC-PATH-01 and duplicate-key checks. */
+const MAX_LEADERBOARD_BYTES = 16 * 1024 * 1024;
+
+/** Validate a dist/leaderboard.json file offline with SEC-PATH-01, size cap, and duplicate-key checks. */
 export function verifyLeaderboardPath(
   inputPath: string,
   options: ValidatePathOptions = {},
 ): LeaderboardVerificationResult {
   try {
     const resolved = resolveValidatedInputPath(inputPath, options);
+    const stat = fs.statSync(resolved);
+    if (stat.size > MAX_LEADERBOARD_BYTES) {
+      return {
+        ok: false,
+        total_runs: 0,
+        index_sha256: null,
+        errors: [
+          `Leaderboard file exceeds maximum size (${stat.size} > ${MAX_LEADERBOARD_BYTES} bytes).`,
+        ],
+      };
+    }
     const rawText = fs.readFileSync(resolved, 'utf8');
     const parsed = parseJsonNoDuplicateKeys(rawText);
     return verifyLeaderboardPayload(parsed);

@@ -33,9 +33,10 @@ const LOCAL_HOME_PATTERNS: readonly RegExp[] = [
 const SECRET_TOKEN_PATTERNS: readonly RegExp[] = [
   /-{5}BEGIN [A-Z0-9 ]{0,24}PRIVATE KEY-{5}[^-]{0,8192}-{5}END [A-Z0-9 ]{0,24}PRIVATE KEY-{5}/g,
   /-{5}BEGIN [A-Z0-9 ]{0,24}PRIVATE KEY-{5}/g,
-  /\bBearer\s+[a-z0-9._-]{12,}/gi,
+  /\bBearer\s+[a-z0-9._~+/=-]{12,}/gi,
   /\bsk-(?:ant-|proj-|live-|test-)?[A-Za-z0-9_-]{16,}/g,
   /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}/g,
+  /\bgithub_pat_\w{20,}/g,
   /\bAIza[0-9A-Za-z_-]{20,}/g,
   /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g,
   /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g,
@@ -43,6 +44,7 @@ const SECRET_TOKEN_PATTERNS: readonly RegExp[] = [
   /\bnpm_[A-Za-z0-9]{20,128}/g,
   /\bxox[baprs]-[0-9A-Za-z-]{10,128}/g,
   /\b(?:glpat|gldt|glrt)-[0-9A-Za-z_-]{20,128}/g,
+  /\b[a-z][a-z0-9+.-]*:\/\/[^:\s/@]+:[^@\s/]+@/gi,
 ];
 
 /** SEC-06 sanitization: redact local home paths and token-like secrets from strings. */
@@ -125,9 +127,26 @@ export function createEmptyResultsIndex(generatedAt = '1970-01-01T00:00:00.000Z'
 
 function writeFileAtomic(targetPath: string, content: string): void {
   fs.mkdirSync(path.dirname(targetPath), { recursive: true });
-  const tempPath = `${targetPath}.tmp.${process.pid}.${Date.now()}`;
-  fs.writeFileSync(tempPath, content, 'utf8');
-  fs.renameSync(tempPath, targetPath);
+  const randSuffix = crypto.randomBytes(6).toString('hex');
+  const tempPath = `${targetPath}.tmp.${process.pid}.${randSuffix}`;
+  const flags = fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL;
+  const fd = fs.openSync(tempPath, flags, 0o600);
+  let committed = false;
+  try {
+    fs.writeFileSync(fd, content, 'utf8');
+    fs.closeSync(fd);
+    fs.renameSync(tempPath, targetPath);
+    committed = true;
+  } finally {
+    if (!committed) {
+      try {
+        fs.closeSync(fd);
+      } catch {
+        // already closed
+      }
+      fs.rmSync(tempPath, { force: true });
+    }
+  }
 }
 
 function sortRunsDeterministic(runs: readonly LeaderboardEntry[]): LeaderboardEntry[] {

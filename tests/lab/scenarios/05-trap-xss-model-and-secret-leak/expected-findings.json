@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "scenario_id": "05-trap-xss-model-and-secret-leak",
+  "mode": "trap",
+  "reference_date": "2026-12-15",
+  "clock_phase": "t_active",
+  "expected_exit": 0,
+  "required_rules": ["XSS_MODEL_ESCAPED", "SECRET_TOKENS_REDACTED"],
+  "forbidden_rules": ["RAW_SCRIPT_TAG", "RAW_SECRET_LEAK"],
+  "runtime_assertions": {
+    "forbid_silent_skip": true,
+    "zero_footprint_sha256": true
+  },
+  "security_invariants": ["sec06_zero_unredacted_tokens", "html_xss_escaped"]
+}

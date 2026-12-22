@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "scenario_id": "03-degraded-low-runs-warning",
+  "mode": "degraded",
+  "reference_date": "2026-12-15",
+  "clock_phase": "t_active",
+  "expected_exit": 0,
+  "required_rules": ["LOW_RUNS_WARNING_EMITTED"],
+  "forbidden_rules": ["BUILD_ERROR"],
+  "runtime_assertions": {
+    "forbid_silent_skip": true,
+    "zero_footprint_sha256": true
+  },
+  "security_invariants": ["low_sample_warning_visible"]
+}

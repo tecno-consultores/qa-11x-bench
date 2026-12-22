@@ -353,4 +353,36 @@ describe('validator.ts — R4 v1.2.0 provenance, balance, anti-tamper & warnings
       false,
     );
   });
+
+  it('CON-23: blocks nested symlink ancestors, prototype keys, deep JSON >128, and redacts extended secrets', async () => {
+    const { parseJsonNoDuplicateKeys, resolveContainedPath } =
+      await import('../src/validator/jsonAndPaths.js');
+    const { sanitizeString, verifyLeaderboardPath } = await import('../src/registry.js');
+
+    const baseDir = makeTempDir('qa11x-con23-base-');
+    const outsideDir = makeTempDir('qa11x-con23-out-');
+    const symDir = path.join(baseDir, 'escaped-link');
+    fs.symlinkSync(outsideDir, symDir);
+    expect(() => resolveContainedPath(baseDir, 'escaped-link/new-sub/file.json')).toThrow(
+      /SEC-PATH-01/,
+    );
+
+    expect(() => parseJsonNoDuplicateKeys('{"__proto__":{"polluted":1}}')).toThrow(/Forbidden/);
+    expect(() => parseJsonNoDuplicateKeys('{"constructor":{"x":1}}')).toThrow(/Forbidden/);
+    const deepArr = `${'['.repeat(140)}1${']'.repeat(140)}`;
+    expect(() => parseJsonNoDuplicateKeys(deepArr)).toThrow(/128/);
+
+    const sanitized = sanitizeString(
+      'Bearer abc+def/ghi=12345678 github_pat_1234567890abcdefghij postgres://admin:s3cr3t@db.local/app',
+    );
+    expect(sanitized).not.toContain('abc+def/ghi=12345678');
+    expect(sanitized).not.toContain('github_pat_');
+    expect(sanitized).not.toContain('s3cr3t');
+
+    const hugeFile = path.join(baseDir, 'huge.json');
+    fs.writeFileSync(hugeFile, ' '.repeat(16 * 1024 * 1024 + 10), 'utf8');
+    const hugeRes = verifyLeaderboardPath(hugeFile, { baseDir });
+    expect(hugeRes.ok).toBe(false);
+    expect(hugeRes.errors[0]).toContain('maximum size');
+  });
 });

@@ -94,6 +94,7 @@ body {
 .container {
   width: 100%;
   max-width: 1200px;
+  min-width: 0;
   margin: 0 auto;
 }
 .header-inner {
@@ -124,6 +125,8 @@ h1 {
 }
 .main-content {
   flex: 1;
+  min-width: 0;
+  max-width: 100%;
   padding: 24px;
 }
 .summary-strip {
@@ -151,7 +154,10 @@ h1 {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -167,7 +173,9 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  min-width: 180px;
+  flex: 1 1 160px;
+  min-width: 0;
+  max-width: 100%;
 }
 .filter-group label {
   font-size: 0.8125rem;
@@ -176,6 +184,7 @@ h1 {
 }
 select, button {
   font: inherit;
+  max-width: 100%;
   min-height: 38px;
   padding: 8px 12px;
   border-radius: var(--radius-sm);
@@ -230,6 +239,7 @@ button:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visib
   color: var(--text-primary);
   background: var(--bg-elevated);
   cursor: pointer;
+  overflow-wrap: anywhere;
 }
 .table-scroll {
   overflow-x: auto;
@@ -323,6 +333,9 @@ button:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visib
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   padding: 16px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 .command-label {
   font-size: 0.75rem;
@@ -356,6 +369,8 @@ pre {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 @media (pointer: coarse) {
   select, button { min-height: 44px; padding: 10px 14px; }

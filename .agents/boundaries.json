@@ -1,0 +1,17 @@
+{
+  "rules_sets": [
+    {
+      "kind": "forbidden",
+      "rules": [
+        {
+          "source": "src/validator",
+          "forbidden": ["src/renderer"]
+        },
+        {
+          "source": "src/stats",
+          "forbidden": ["src/renderer", "src/registry"]
+        }
+      ]
+    }
+  ]
+}
