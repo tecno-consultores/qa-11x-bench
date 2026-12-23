@@ -10,6 +10,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Fixed
+- **CI Prettier Formatting (`tests/e2e/leaderboard.e2e.mjs`, `tests/lab/leaderboard.e2e.mjs`, `tests/lab/run-lab.mjs`):** Formatted the 3 test scripts with Prettier to pass `qa-lint` (`format:check`).
+
 ## [1.0.2] - 2026-12-22
 
 ### Security, Responsive UI & Laboratory (2026-12-22 Audit Remediation)

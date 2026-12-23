@@ -272,7 +272,11 @@ try {
       };
     });
     assert.equal(metrics.overflow, false, `Horizontal overflow at ${vp.width}x${vp.height}`);
-    assert.notEqual(metrics.footerPos, 'fixed', `Footer must be in-flow (UI-11X-01) at ${vp.width}x${vp.height}`);
+    assert.notEqual(
+      metrics.footerPos,
+      'fixed',
+      `Footer must be in-flow (UI-11X-01) at ${vp.width}x${vp.height}`,
+    );
     assert.equal(metrics.footerCollides, false, `Footer collides main at ${vp.width}x${vp.height}`);
   }
 

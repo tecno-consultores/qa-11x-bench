@@ -157,7 +157,11 @@ try {
     });
     assert.equal(metrics.overflow, false, `Lab overflow at ${vp.width}x${vp.height}`);
     assert.notEqual(metrics.footerPos, 'fixed', `Lab footer fixed at ${vp.width}x${vp.height}`);
-    assert.equal(metrics.footerCollides, false, `Lab footer collides main at ${vp.width}x${vp.height}`);
+    assert.equal(
+      metrics.footerCollides,
+      false,
+      `Lab footer collides main at ${vp.width}x${vp.height}`,
+    );
   }
 
   assert.deepEqual(nomErrors, [], `Unexpected Nominal errors: ${nomErrors.join('; ')}`);

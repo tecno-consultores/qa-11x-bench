@@ -12,7 +12,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ingestRun, verifyLeaderboardPath } from '../../dist/registry.js';
 import { buildSite } from '../../dist/renderer.js';
-import { parseJsonNoDuplicateKeys, resolveContainedPath } from '../../dist/validator/jsonAndPaths.js';
+import {
+  parseJsonNoDuplicateKeys,
+  resolveContainedPath,
+} from '../../dist/validator/jsonAndPaths.js';
 import { sanitizeString } from '../../dist/registry/store.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -23,7 +26,9 @@ const SCENARIOS_DIR = path.join(__dirname, 'scenarios');
 function snapshotDirSha256(dir) {
   const hash = crypto.createHash('sha256');
   const walk = (cur) => {
-    for (const ent of fs.readdirSync(cur, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    for (const ent of fs
+      .readdirSync(cur, { withFileTypes: true })
+      .sort((a, b) => a.name.localeCompare(b.name))) {
       const full = path.join(cur, ent.name);
       const rel = path.relative(dir, full);
       if (ent.isDirectory()) {
@@ -66,7 +71,10 @@ function runScenario(sid, expected) {
       const resDir = path.join(tmp, 'results');
       const outDir = path.join(tmp, 'dist');
       fs.mkdirSync(resDir, { recursive: true });
-      fs.copyFileSync(path.join(__dirname, 'fixtures/virgin/index.json'), path.join(resDir, 'index.json'));
+      fs.copyFileSync(
+        path.join(__dirname, 'fixtures/virgin/index.json'),
+        path.join(resDir, 'index.json'),
+      );
       const built = buildSite(resDir, outDir);
       assert.ok(fs.existsSync(built.htmlPath));
       rules.add('VIRGIN_SITE_BUILT');
@@ -76,19 +84,31 @@ function runScenario(sid, expected) {
     } else if (sid === '02-nominal-v120-core-extended') {
       const resDir = path.join(tmp, 'results');
       const outDir = path.join(tmp, 'dist');
-      assert.equal(ingestRun(path.join(__dirname, 'fixtures/nominal/core-v120.json'), resDir).ok, true);
-      assert.equal(ingestRun(path.join(__dirname, 'fixtures/nominal/extended-v120.json'), resDir).ok, true);
+      assert.equal(
+        ingestRun(path.join(__dirname, 'fixtures/nominal/core-v120.json'), resDir).ok,
+        true,
+      );
+      assert.equal(
+        ingestRun(path.join(__dirname, 'fixtures/nominal/extended-v120.json'), resDir).ok,
+        true,
+      );
       rules.add('NOMINAL_INGEST_OK');
       const built = buildSite(resDir, outDir);
       const ver = verifyLeaderboardPath(built.jsonPath, { allowedBaseDir: tmp });
       assert.equal(ver.ok, true);
       rules.add('LEADERBOARD_VERIFIED');
-      execFileSync(process.execPath, [path.join(__dirname, 'verify-lab.mjs')], { cwd: REPO_ROOT, stdio: 'pipe' });
+      execFileSync(process.execPath, [path.join(__dirname, 'verify-lab.mjs')], {
+        cwd: REPO_ROOT,
+        stdio: 'pipe',
+      });
       rules.add('EXISTING_VERIFY_LAB_OK');
     } else if (sid === '03-degraded-low-runs-warning') {
       const resDir = path.join(tmp, 'results');
       const outDir = path.join(tmp, 'dist');
-      assert.equal(ingestRun(path.join(__dirname, 'fixtures/nominal/core-v120.json'), resDir).ok, true);
+      assert.equal(
+        ingestRun(path.join(__dirname, 'fixtures/nominal/core-v120.json'), resDir).ok,
+        true,
+      );
       const built = buildSite(resDir, outDir);
       const payload = JSON.parse(fs.readFileSync(built.jsonPath, 'utf8'));
       const html = fs.readFileSync(built.htmlPath, 'utf8');
@@ -143,7 +163,9 @@ function runScenario(sid, expected) {
       } else {
         rules.add('RAW_SCRIPT_TAG');
       }
-      const redacted = sanitizeString('token=ghp_123456789012345678901234567890123456 npm_secretTokenValue123456');
+      const redacted = sanitizeString(
+        'token=ghp_123456789012345678901234567890123456 npm_secretTokenValue123456',
+      );
       if (!redacted.includes('ghp_') && !redacted.includes('npm_secret')) {
         rules.add('SECRET_TOKENS_REDACTED');
       } else {
@@ -157,12 +179,20 @@ function runScenario(sid, expected) {
   }
 
   for (const req of expected.required_rules) {
-    assert.ok(rules.has(req), `${sid}: missing required rule ${req} (actual: ${[...rules].join(',')})`);
+    assert.ok(
+      rules.has(req),
+      `${sid}: missing required rule ${req} (actual: ${[...rules].join(',')})`,
+    );
   }
   for (const forb of expected.forbidden_rules) {
     assert.equal(rules.has(forb), false, `${sid}: forbidden rule ${forb} triggered`);
   }
-  return { scenario_id: sid, mode: expected.mode, status: 'PASS', exit_code: expected.expected_exit };
+  return {
+    scenario_id: sid,
+    mode: expected.mode,
+    status: 'PASS',
+    exit_code: expected.expected_exit,
+  };
 }
 
 const args = process.argv.slice(2);
@@ -175,7 +205,11 @@ const beforeSha = snapshotDirSha256(SCENARIOS_DIR);
 const scenarioDirs = fs
   .readdirSync(SCENARIOS_DIR)
   .sort()
-  .filter((d) => (!filterScenario || d === filterScenario) && fs.existsSync(path.join(SCENARIOS_DIR, d, 'expected-findings.json')));
+  .filter(
+    (d) =>
+      (!filterScenario || d === filterScenario) &&
+      fs.existsSync(path.join(SCENARIOS_DIR, d, 'expected-findings.json')),
+  );
 assert.ok(scenarioDirs.length > 0, 'forbid_silent_skip: 0 scenarios matched');
 
 const results = [];
@@ -202,5 +236,7 @@ const payload = {
 if (jsonMode) {
   process.stdout.write(`${JSON.stringify(payload)}\n`);
 } else {
-  process.stdout.write(`PASS qa-11x-bench QA-LAB-11X-STD (${results.length}/${results.length} scenarios, zero-footprint=${afterSha.slice(0, 12)})\n`);
+  process.stdout.write(
+    `PASS qa-11x-bench QA-LAB-11X-STD (${results.length}/${results.length} scenarios, zero-footprint=${afterSha.slice(0, 12)})\n`,
+  );
 }
