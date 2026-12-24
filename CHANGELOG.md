@@ -10,6 +10,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-24
+
 ### Added
 - **Additive R4 `gemini` Runner Parity (`SPEC-BENCH-V110-R4-GEMINI`, `src/types.ts`, `src/validator/runValidator.ts`, `src/registry/leaderboardVerifier.ts`, `schemas/{results-index,leaderboard}.v1.schema.json`, `tests/`):** Extended `RunnerKind` and frozen `1.0.0` Draft 2020-12 schemas from `["claude", "codex", "custom"]` to `["claude", "codex", "gemini", "custom"]` while preserving dynamic archived-only runner filters, honest Virgin `results/index.json` (`runs: []`), and fail-closed rejection on unknown runners.
 

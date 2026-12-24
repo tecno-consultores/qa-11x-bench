@@ -13,7 +13,7 @@
 > **LIVING ROADMAP POLICY (Pattern A — Standard QA-11X):**
 > 1. This file tracks **only active (`🚧 In Progress`) and planned (`⏳ Pending`) milestones** so maintainers and AI agents always see current priorities without historical token bloat.
 > 2. Once a milestone reaches `100%`, summarize deliverables under `## [Unreleased]` in [`CHANGELOG.md`](CHANGELOG.md) (and its mirror `CHANGELOG.es.md`) and graduate it out of `ROADMAP.md` / `ROADMAP.es.md`.
-> 3. **Delivered History (`v0.1.0–v1.0.3`):** Permanently preserved in [`CHANGELOG.md`](CHANGELOG.md), [`TESTING.md`](TESTING.md), [`SECURITY.md`](SECURITY.md), and `git log`.
+> 3. **Delivered History (`v0.1.0–v1.1.0`):** Permanently preserved in [`CHANGELOG.md`](CHANGELOG.md), [`TESTING.md`](TESTING.md), [`SECURITY.md`](SECURITY.md), and `git log`.
 
 ---
 
@@ -21,11 +21,11 @@
 
 | Milestone | Scope & Target Release | Priority, Wave & Dependencies | Status | Progress |
 | :--- | :--- | :--- | :---: | :---: |
-| **Post-`v1.0.x` Backlog** | `v1.1.0+` — Opt-In Live A/B Archival & Optional Statistical Extensions | P3 · Optional · Zero breaking changes to `1.0.0` frozen schemas | ⏳ Pending | 0% |
+| **Post-`v1.1.x` Backlog** | `v1.2.0+` — Opt-In Live A/B Archival & Optional Statistical Extensions | P3 · Optional · Zero breaking changes to `1.0.0` frozen schemas | ⏳ Pending | 0% |
 
 ---
 
-## ⏳ Post-`v1.0.x` Backlog (Optional / Deferred)
+## ⏳ Post-`v1.1.x` Backlog (Optional / Deferred)
 
 - [ ] Archive operator-triggered real A/B agentic runs (`./scripts/bench.sh run-lab-ab --execute` → `ingest`) when live benchmark budgets are allocated, preserving honest Virgin `results/index.json` until then.
 - [ ] Evaluate optional post-`v1.0.0` multi-run statistical extensions (Holm-Bonferroni/FDR, exact McNemar, UK AISI Inspect AI export) only once `>= 3` real archived studies exist.
