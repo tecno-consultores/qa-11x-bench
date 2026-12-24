@@ -13,7 +13,7 @@
 > **POLÍTICA DE HOJA DE RUTA VIVA (Patrón A — Estándar QA-11X):**
 > 1. Este archivo registra **únicamente hitos activos (`🚧 En Progreso`) y planificados (`⏳ Pendiente`)** para que mantenedores y agentes IA vean siempre las prioridades vigentes sin ruido histórico de tokens.
 > 2. Al alcanzar el `100%` en un hito, resume los entregables bajo `## [Unreleased]` en [`CHANGELOG.es.md`](CHANGELOG.es.md) (y su par canónico `CHANGELOG.md`), y gradúalo fuera de `ROADMAP.md` / `ROADMAP.es.md`.
-> 3. **Historial Entregado (`v0.1.0–v1.0.0`):** Preservado permanentemente en [`CHANGELOG.es.md`](CHANGELOG.es.md), [`TESTING.es.md`](TESTING.es.md), [`SECURITY.es.md`](SECURITY.es.md) y `git log`.
+> 3. **Historial Entregado (`v0.1.0–v1.0.3`):** Preservado permanentemente en [`CHANGELOG.es.md`](CHANGELOG.es.md), [`TESTING.es.md`](TESTING.es.md), [`SECURITY.es.md`](SECURITY.es.md) y `git log`.
 
 ---
 
@@ -21,11 +21,11 @@
 
 | Hito | Alcance y Versión Objetivo | Prioridad, Ola y Dependencias | Estado | Progreso |
 | :--- | :--- | :--- | :---: | :---: |
-| **Backlog Post-`v1.0.0`** | `v1.1.0+` — Archivo Opt-In de Corridas A/B Reales y Extensiones Estadísticas Opcionales | P3 · Opcional · Cero cambios con ruptura en esquemas `1.0.0` congelados | ⏳ Pendiente | 0% |
+| **Backlog Post-`v1.0.x`** | `v1.1.0+` — Archivo Opt-In de Corridas A/B Reales y Extensiones Estadísticas Opcionales | P3 · Opcional · Cero cambios con ruptura en esquemas `1.0.0` congelados | ⏳ Pendiente | 0% |
 
 ---
 
-## ⏳ Backlog Post-`v1.0.0` (Opcional / Pospuesto)
+## ⏳ Backlog Post-`v1.0.x` (Opcional / Pospuesto)
 
 - [ ] Archivar corridas agénticas A/B reales iniciadas por el operador (`./scripts/bench.sh run-lab-ab --execute` → `ingest`) cuando se asignen presupuestos de benchmark en vivo, manteniendo `results/index.json` Virgen honesto mientras tanto.
 - [ ] Evaluar extensiones estadísticas opcionales post-`v1.0.0` (Holm-Bonferroni/FDR, test exacto de McNemar, exportación UK AISI Inspect AI) solo cuando existan `>= 3` estudios reales archivados.

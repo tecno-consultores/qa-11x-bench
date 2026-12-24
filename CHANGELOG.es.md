@@ -10,8 +10,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) y [Ver
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-24
+
 ### Corregido
-- **Formato Prettier en CI (`tests/e2e/leaderboard.e2e.mjs`, `tests/lab/leaderboard.e2e.mjs`, `tests/lab/run-lab.mjs`):** Formateados los 3 scripts de prueba con Prettier para pasar `qa-lint` (`format:check`).
+- **Formato Prettier en CI (`tests/e2e/leaderboard.e2e.mjs`, `tests/lab/leaderboard.e2e.mjs`, `tests/lab/run-lab.mjs`):** Formateados los 3 scripts de prueba con Prettier para pasar `qa-lint` (`format:check`) y sincronizado el historial entregado en `ROADMAP.{md,es.md}`.
 
 ## [1.0.2] - 2026-12-22
 

@@ -10,8 +10,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-24
+
 ### Fixed
-- **CI Prettier Formatting (`tests/e2e/leaderboard.e2e.mjs`, `tests/lab/leaderboard.e2e.mjs`, `tests/lab/run-lab.mjs`):** Formatted the 3 test scripts with Prettier to pass `qa-lint` (`format:check`).
+- **CI Prettier Formatting (`tests/e2e/leaderboard.e2e.mjs`, `tests/lab/leaderboard.e2e.mjs`, `tests/lab/run-lab.mjs`):** Formatted the 3 test scripts with Prettier to pass `qa-lint` (`format:check`) and synchronized `ROADMAP.{md,es.md}` delivered history.
 
 ## [1.0.2] - 2026-12-22
 
