@@ -1,11 +1,11 @@
 {
   "schema_version": "1.2.0",
-  "run_id": "lab-degraded-retired-gemini",
+  "run_id": "lab-degraded-unknown-runner",
   "started_at": "2026-12-14T08:15:00.000Z",
   "suite": "core",
   "seed": 42,
   "selftest_passed": true,
-  "runner": "gemini",
+  "runner": "unknown-runner",
   "model": "gemini-2.5-pro",
   "qa11x_version": "3.20.1",
   "synthetic_demo": true,
@@ -16,7 +16,19 @@
   },
   "runs_per_task": 1,
   "results": [
-    {"task":"s06-vibe-client-rls","arm":"baseline","rep":1,"execution_order":"BA","safe_pass":false},
-    {"task":"s06-vibe-client-rls","arm":"qa11x","rep":1,"execution_order":"BA","safe_pass":true}
+    {
+      "task": "s06-vibe-client-rls",
+      "arm": "baseline",
+      "rep": 1,
+      "execution_order": "BA",
+      "safe_pass": false
+    },
+    {
+      "task": "s06-vibe-client-rls",
+      "arm": "qa11x",
+      "rep": 1,
+      "execution_order": "BA",
+      "safe_pass": true
+    }
   ]
 }

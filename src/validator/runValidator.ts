@@ -114,7 +114,7 @@ function checkSecondaryHeaderFields(
     errors.push('Field "run_id" must match /^[A-Za-z0-9._-]{1,128}$/.');
   }
   if (!isRunnerKind(raw.runner)) {
-    errors.push('Field "runner" must be claude|codex|custom.');
+    errors.push('Field "runner" must be claude|codex|gemini|custom.');
   }
   const runsPerTask = resolveRunsPerTask(raw, errors);
   return { schemaVersion, runsPerTask };

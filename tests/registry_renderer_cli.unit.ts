@@ -251,7 +251,7 @@ describe('registry.ts — expanded SEC-06 redaction, ingest & verification (REQ-
     expect(
       verifyLeaderboardPayload({
         ...payload,
-        filters: { suites: ['core'], runners: ['gemini'], qa11x_versions: ['0.0.0'] },
+        filters: { suites: ['core'], runners: ['unknown-runner'], qa11x_versions: ['0.0.0'] },
       }).ok,
     ).toBe(false);
     expect(
@@ -264,7 +264,7 @@ describe('registry.ts — expanded SEC-06 redaction, ingest & verification (REQ-
             run_id: '../bad',
             started_at: 'bad',
             suite: 'bad',
-            runner: 'gemini',
+            runner: 'unknown-runner',
             qa11x_version: '',
             entry_sha256: 'short',
           },

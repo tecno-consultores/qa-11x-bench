@@ -44,12 +44,12 @@
 
 - **Virgen:** `results/index.json` vacío (`runs: []`) renderizando el estado vacío honesto con flujo opt-in de reproducción e `index_sha256` válido.
 - **Nominal:** `core` (`N=8`, `runs=3`, emitiendo advertencias `CORE_SUITE_SMALL_N` + `LOW_RUNS_PER_TASK`) y `extended` (`N=12`, `runs=5`, `schema_version: "1.2.0"` coherente con la salida real de `qa-11x-lab` con `arm_fingerprints` de 64-hex).
-- **Degradado:** `selftest_passed: false`, orden `AB`/`BA` desbalanceado, `NOT_APPLICABLE > 20%`, inyección sintética de secretos `SEC-06` en copia efímera `/tmp` y runner `'gemini'` retirado.
+- **Degradado:** `selftest_passed: false`, orden `AB`/`BA` desbalanceado, `NOT_APPLICABLE > 20%`, inyección sintética de secretos `SEC-06` en copia efímera `/tmp` y runner inválido `'unknown-runner'`.
 
 ### Mutantes Adversarios y Regresiones
 
 - **Mutantes de Dominio:** `declared_metrics` manipulados (discrepancia `> 1e-4`), `arm_fingerprints` truncados a 16-hex o placebo idénticos, `index_sha256`/`entry_sha256` alterados, claves JSON duplicadas (`*.badjson`), path traversal (`SEC-PATH-01`), payload XSS en `model` e intento de red bloqueado por `--network none` (garantía `$0`).
-- **Regresiones Cross-Repo Permanentes:** **R4** (ingesta nativa de `results.json` `v1.2.0` de `qa-11x-lab` con fingerprints de 64-hex, `selftest_passed`/`started_at`/`runs_per_task` en raíz y enum canónico `runner` `claude | codex | custom`).
+- **Regresiones Cross-Repo Permanentes:** **R4** (ingesta nativa de `results.json` `v1.2.0` de `qa-11x-lab` con fingerprints de 64-hex, `selftest_passed`/`started_at`/`runs_per_task` en raíz y enum canónico `runner` `claude | codex | gemini | custom`).
 
 ---
 
@@ -57,7 +57,7 @@
 
 ### Contratos Consumidos
 
-- **`results.json` / `run.json`** (Dueño: `qa-11x-lab`, `schema_version: "1.2.0"`): en raíz `selftest_passed: true`, `started_at`, `suite` (`core` `N=8` | `extended` `N=12`), `seed`, `runner` (`claude | codex | custom`), `model`, `qa11x_version`, `runs_per_task` (alias `runs_per_cell`), `arm_fingerprints` SHA-256 64-hex y `results[]` balanceados `AB`/`BA` (R4).
+- **`results.json` / `run.json`** (Dueño: `qa-11x-lab`, `schema_version: "1.2.0"`): en raíz `selftest_passed: true`, `started_at`, `suite` (`core` `N=8` | `extended` `N=12`), `seed`, `runner` (`claude | codex | gemini | custom`), `model`, `qa11x_version`, `runs_per_task` (alias `runs_per_cell`), `arm_fingerprints` SHA-256 64-hex y `results[]` balanceados `AB`/`BA` (R4).
 
 ### Contratos Producidos
 

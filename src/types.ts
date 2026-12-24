@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)
 
 export type SuiteName = 'core' | 'extended';
-export type RunnerKind = 'claude' | 'codex' | 'custom';
+export type RunnerKind = 'claude' | 'codex' | 'gemini' | 'custom';
 export type MutationStatus = 'KILLED' | 'SURVIVED' | 'NO_PASSING_TESTS' | 'NOT_APPLICABLE';
 export type ExecutionOrder = 'AB' | 'BA';
 export type WarningCode =
@@ -242,7 +242,7 @@ export interface ValidationFailure {
 export type ValidationResult = ValidationSuccess | ValidationFailure;
 
 const VALID_SUITES: ReadonlySet<string> = new Set<string>(['core', 'extended']);
-const VALID_RUNNERS: ReadonlySet<string> = new Set<string>(['claude', 'codex', 'custom']);
+const VALID_RUNNERS: ReadonlySet<string> = new Set<string>(['claude', 'codex', 'gemini', 'custom']);
 const VALID_MUTATION_STATUSES: ReadonlySet<string> = new Set<string>([
   'KILLED',
   'SURVIVED',

@@ -44,12 +44,12 @@
 
 - **Virgin:** empty `results/index.json` (`runs: []`) rendering the honest Virgin empty state with opt-in reproduction workflow and valid `index_sha256`.
 - **Nominal:** `core` (`N=8`, `runs=3`, emitting `CORE_SUITE_SMALL_N` + `LOW_RUNS_PER_TASK` warnings) and `extended` (`N=12`, `runs=5`, `schema_version: "1.2.0"` matching real `qa-11x-lab` output with 64-hex `arm_fingerprints`).
-- **Degraded:** `selftest_passed: false`, unbalanced `AB`/`BA` order, `NOT_APPLICABLE > 20%`, expanded `SEC-06` secret injection in ephemeral `/tmp` copy, and retired `'gemini'` runner.
+- **Degraded:** `selftest_passed: false`, unbalanced `AB`/`BA` order, `NOT_APPLICABLE > 20%`, expanded `SEC-06` secret injection in ephemeral `/tmp` copy, and invalid `'unknown-runner'` runner.
 
 ### Adversarial Mutants & Regressions
 
 - **Domain Mutants:** tampered `declared_metrics` (`> 1e-4` discrepancy), truncated 16-hex or identical placebo `arm_fingerprints`, altered `index_sha256`/`entry_sha256`, duplicate JSON keys (`*.badjson`), path traversal (`SEC-PATH-01`), XSS payload in `model`, and outbound network attempt blocked by `--network none` (`$0` guarantee).
-- **Permanent Cross-Repo Regressions:** **R4** (ingesting native `qa-11x-lab` `results.json` `v1.2.0` with 64-hex fingerprints, top-level `selftest_passed`/`started_at`/`runs_per_task`, and canonical `runner` enum `claude | codex | custom`).
+- **Permanent Cross-Repo Regressions:** **R4** (ingesting native `qa-11x-lab` `results.json` `v1.2.0` with 64-hex fingerprints, top-level `selftest_passed`/`started_at`/`runs_per_task`, and canonical `runner` enum `claude | codex | gemini | custom`).
 
 ---
 
@@ -57,7 +57,7 @@
 
 ### Consumed Contracts
 
-- **`results.json` / `run.json`** (Owner: `qa-11x-lab`, `schema_version: "1.2.0"`): top-level `selftest_passed: true`, `started_at`, `suite` (`core` `N=8` | `extended` `N=12`), `seed`, `runner` (`claude | codex | custom`), `model`, `qa11x_version`, `runs_per_task` (`runs_per_cell` alias), 64-hex SHA-256 `arm_fingerprints`, and paired `AB`/`BA` `results[]` (R4).
+- **`results.json` / `run.json`** (Owner: `qa-11x-lab`, `schema_version: "1.2.0"`): top-level `selftest_passed: true`, `started_at`, `suite` (`core` `N=8` | `extended` `N=12`), `seed`, `runner` (`claude | codex | gemini | custom`), `model`, `qa11x_version`, `runs_per_task` (`runs_per_cell` alias), 64-hex SHA-256 `arm_fingerprints`, and paired `AB`/`BA` `results[]` (R4).
 
 ### Produced Contracts
 

@@ -77,8 +77,8 @@ describe('validator.ts — JSON duplicate-key guard & SEC-PATH-01 containment (R
 });
 
 describe('validator.ts — R4 v1.2.0 provenance, balance, anti-tamper & warnings (REQ-001)', () => {
-  it('REQ-001: accepts Nominal extended v1.2.0 (N=12, runs=5) with frozen runners', () => {
-    for (const runner of ['claude', 'codex', 'custom'] as const) {
+  it('REQ-001: accepts Nominal extended v1.2.0 (N=12, runs=5) with frozen runners including gemini', () => {
+    for (const runner of ['claude', 'codex', 'gemini', 'custom'] as const) {
       const run = buildSyntheticRun({ suite: 'extended', runsPerTask: 5, runner });
       const res = validateRunRecord({ ...run, runs_per_cell: 5 });
       expect(res.ok).toBe(true);
@@ -90,13 +90,13 @@ describe('validator.ts — R4 v1.2.0 provenance, balance, anti-tamper & warnings
     }
   });
 
-  it('REQ-001: rejects gemini runner, bad schema_version, runs conflict, and bad cell fp', () => {
+  it('REQ-001: rejects unknown runner, bad schema_version, runs conflict, and bad cell fp', () => {
     const base = buildSyntheticRun({ suite: 'core', runsPerTask: 2 });
 
-    const geminiRes = validateRunRecord({ ...base, runner: 'gemini' });
-    expect(geminiRes.ok).toBe(false);
-    if (!geminiRes.ok) {
-      expect(geminiRes.errors.some((e) => e.includes('claude|codex|custom'))).toBe(true);
+    const unknownRes = validateRunRecord({ ...base, runner: 'unknown-runner' });
+    expect(unknownRes.ok).toBe(false);
+    if (!unknownRes.ok) {
+      expect(unknownRes.errors.some((e) => e.includes('claude|codex|gemini|custom'))).toBe(true);
     }
 
     const badSchema = validateRunRecord({ ...base, schema_version: '2.0.0' });

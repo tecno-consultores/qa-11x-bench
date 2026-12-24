@@ -62,7 +62,7 @@ function verifyLeaderboardEntrySecurity(
   errors: string[],
 ): void {
   if (!isRunnerKind(entry.runner)) {
-    errors.push(`${prefix}.runner must be claude|codex|custom.`);
+    errors.push(`${prefix}.runner must be claude|codex|gemini|custom.`);
   }
   if (!isNonEmptyString(entry.qa11x_version)) {
     errors.push(`${prefix}.qa11x_version must be a non-empty string.`);

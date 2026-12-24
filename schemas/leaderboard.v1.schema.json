@@ -18,7 +18,7 @@
         "suites": { "type": "array", "items": { "type": "string", "enum": ["core", "extended"] } },
         "runners": {
           "type": "array",
-          "items": { "type": "string", "enum": ["claude", "codex", "custom"] }
+          "items": { "type": "string", "enum": ["claude", "codex", "gemini", "custom"] }
         },
         "qa11x_versions": { "type": "array", "items": { "type": "string", "minLength": 1 } }
       }
